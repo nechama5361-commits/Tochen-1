@@ -1,0 +1,304 @@
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600&display=swap');
+
+/* יסודות ה-Navbar - שוליים מצומצמים בצדדים לרספונסיביות מקסימלית */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 85px; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+  padding: 0 1.5% !important; 
+  box-sizing: border-box;
+  font-family: 'Assistant', sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  border-bottom: none !important; 
+}
+
+body[dir="rtl"] .navbar { direction: rtl; flex-direction: row; }
+body[dir="ltr"] .navbar { direction: ltr; flex-direction: row-reverse; }
+
+.navbar.transparent { background-color: transparent !important; }
+.navbar.scrolled { background-color: #0d0d0d !important; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.85); }
+
+/* לוגו - גודל קומפקטי ומאוזן עם שוליים סימטריים */
+.nav-right { 
+  display: flex; 
+  align-items: center; 
+  min-width: max-content; 
+  height: 100%; 
+}
+.nav-logo-link { 
+  display: flex; 
+  align-items: center; 
+  text-decoration: none; 
+  height: 100%;
+  margin-inline-start: -15px; /* מושך את הלוגו עוד יותר אל קצה המסך */
+}
+.nav-logo-img { 
+  height: 65px; /* הוקטן ל-55px - משאיר 15px שוליים למעלה ולמטה באופן שווה */
+  width: auto; 
+  object-fit: contain; 
+  margin: 0;
+}
+
+/* תפריט ניווט מרכזי */
+.nav-center { display: flex; justify-content: center; align-items: center; }
+.nav-links { display: flex; list-style: none; gap: 35px; align-items: center; margin: 0; padding: 0; }
+body[dir="ltr"] .nav-links { flex-direction: row-reverse; }
+.premium-nav-item { position: relative; padding: 8px 0; }
+
+/* אחידות מלאה בגודל האותיות לכל התפריט */
+.nav-links a,
+.login-btn,
+.lang-select-btn,
+.dropdown-item,
+.mini-search-input,
+.mini-result-title,
+.mini-no-results { 
+  font-family: 'Assistant', sans-serif !important;
+  font-size: 18px !important; 
+  font-weight: 500 !important; 
+  color: #D4AF37;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-links a { transition: color 0.3s ease; }
+.nav-links a::after {
+  content: ''; position: absolute; width: 100%; transform: scaleX(0); height: 2px; 
+  bottom: 0; left: 0; background-color: #fff; transform-origin: bottom center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.premium-nav-item:hover a::after { transform: scaleX(1); }
+.premium-nav-item:hover a { color: #fff; }
+
+/* קונטיינר שמאלי של הלחצנים */
+.nav-left { display: flex; justify-content: flex-end; align-items: center; gap: 20px; }
+body[dir="ltr"] .nav-left { flex-direction: row-reverse; }
+
+/* אלמנט עטיפה - משמש כעוגן קשיח ברוחב הכפתור */
+.nav-action-wrapper {
+  position: relative; 
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch; 
+}
+
+/* כפתור חיפוש */
+.search-toggle-btn {
+  background: none; border: none; color: #a0a0a0; cursor: pointer; padding: 6px;
+  display: flex; align-items: center; justify-content: center; transition: color 0.3s ease;
+}
+.search-toggle-btn svg { width: 24px; height: 24px; }
+.search-toggle-btn:hover, .search-toggle-btn.active { color: #D4AF37; }
+
+/* חלונית חיפוש */
+.mini-search-dropdown {
+  position: absolute; 
+  top: 100%; 
+  margin-top: 8px;
+  width: 330px; 
+  background-color: #141414;
+  border: 2px solid #333; 
+  border-radius: 12px; 
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.85);
+  z-index: 10000; 
+  overflow: hidden;
+}
+body[dir="rtl"] .mini-search-dropdown { right: 0; left: auto; }
+body[dir="ltr"] .mini-search-dropdown { left: 0; right: auto; }
+
+.mini-search-header { padding: 14px; border-bottom: 2px solid #222; }
+.mini-search-input {
+  width: 100%; padding: 11px 14px; background-color: #222; border: 2px solid #444;
+  border-radius: 8px; color: #fff !important; outline: none; box-sizing: border-box; transition: border-color 0.3s ease;
+}
+.mini-search-input:focus { border-color: #D4AF37; }
+.mini-search-results-wrapper { max-height: 280px; overflow-y: auto; }
+.mini-search-results-list { list-style: none; padding: 0; margin: 0; }
+.mini-search-result-item { padding: 14px 18px; border-bottom: 2px solid #1c1c1c; cursor: pointer; transition: background-color 0.25s ease; }
+.mini-search-result-item:hover { background-color: #1f1f1f; }
+.mini-result-title { color: #fff !important; }
+.mini-no-results { padding: 20px; text-align: center; color: #888; }
+
+/* לחצנים קלאסיים - מסגרת 2px */
+.login-btn, .lang-select-btn {
+  background-color: transparent;
+  border: 2px solid rgba(212, 175, 55, 0.6); 
+  padding: 8px 20px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+  box-sizing: border-box;
+  width: 100%; 
+}
+.login-btn:hover, .lang-select-btn:hover { 
+  background-color: #D4AF37; 
+  color: #1a1a1a !important; 
+  border-color: #D4AF37;
+}
+.lang-select-btn { min-width: 75px; text-align: center; }
+
+/* מניעת שטח מת במעבר עכבר עבור דרופדאונים */
+.nav-user-container { 
+  padding-bottom: 15px; 
+  margin-bottom: -15px; 
+}
+
+/* תפריט נפתח בדיוק באותם קווים של הכפתור - מסגרת 2px */
+.user-dropdown-menu {
+  position: absolute;
+  top: 100%; 
+  left: 0;
+  right: 0;
+  width: 100%; 
+  background-color: #141414;
+  border: 2px solid #333; 
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.dropdown-item {
+  background: none; border: none; color: white !important; padding: 12px 10px;
+  text-align: center; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease;
+  width: 100%; box-sizing: border-box;
+  display: block;
+}
+.dropdown-item:hover { background-color: #D4AF37; color: black !important; }
+.dropdown-divider { height: 2px; background-color: #222; margin: 0 8px; }
+
+/* לחצן טלפון - מסגרת 2px */
+.phone-custom-yellow-btn {
+  background: none; 
+  border: 2px solid rgba(212, 175, 55, 0.6); 
+  color: #D4AF37;
+  width: 45px; height: 43px; border-radius: 50px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: all 0.25s ease;
+  
+}
+.phone-custom-yellow-btn:hover { background-color: rgba(255, 204, 0, 0.15); }
+
+.phone-button-container {
+  padding-bottom: 15px;
+  margin-bottom: -15px;
+}
+
+/* חלונית טלפון - מסגרת 2px */
+.phone-number-tooltip {
+  position: absolute;
+  top: 100%; 
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1a1a1a;
+  
+  padding: 8px 12px;
+  border-radius: 6px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.6);
+  z-index: 1000;
+  font-family: 'Assistant', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #ffcc00 !important;
+  white-space: nowrap;
+}
+
+/* אנימציות */
+.animated-dropdown {
+  animation: fastPopUp 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+@keyframes fastPopUp {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.phone-number-tooltip.animated-dropdown {
+  animation: fastPopUpPhone 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes fastPopUpPhone {
+  from { opacity: 0; transform: translateX(-50%) translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.animated-fade { animation: fadeIn 0.12s ease forwards; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.animated-scale { animation: scaleIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+@keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* פסי גלילה */
+.custom-scrollbar::-webkit-scrollbar { width: 5px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: #141414; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+
+/* מודאל וידאו */
+.video-modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background-color: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); z-index: 99999;
+  display: flex; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;
+}
+/* .video-modal-content {
+  width: 100%; max-width: 850px; background: #111; border: 2px solid rgba(214, 175, 55, 0.4);
+  border-radius: 16px; padding: 30px; position: relative; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95); box-sizing: border-box;
+}
+.video-player-container { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; border-radius: 8px; overflow: hidden; }
+.video-player-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; } */
+.video-modal-close-btn { position: absolute; top: 12px; left: 15px; background: none; border: none; color: #fff; font-size: 36px; cursor: pointer; z-index: 10; }
+
+/* רספונסיביות */
+@media (max-width: 992px) {
+  .nav-center { display: none; }
+}
+@media (max-width: 550px) {
+  .navbar { height: 75px; padding: 0 10px !important; } 
+  .nav-left { gap: 10px; }
+  .nav-logo-img { height: 45px; } /* התאמה פרופורציונלית למובייל */
+  .login-btn, .lang-select-btn { padding: 6px 12px; }
+  .mini-search-dropdown { width: 260px; }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+.video-modal-content {
+  width: 90%;       /* או 95% לרוחב גדול יותר */
+  max-width: 1000px; /* הגבלה לרוחב מקסימלי נוח */
+  height: 80vh;      /* תופס 80% מגובה המסך */
+  background: #000;
+  padding: 20px;
+  position: relative;
+}
+
+.video-player-container {
+  width: 100%;
+  height: calc(100% - 50px); /* מפחית את גובה הכותרת */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.video-player-container iframe {
+  width: 100%;
+  height: 500px; /* זה יגרום לווידאו להתפרס על כל ה-container */
+}

@@ -1,0 +1,127 @@
+/* my-list-page.css */
+
+.my-list-page {
+    /* הריפוד הצידי הוגדר בצורה גמישה, ובמובייל נצמצם אותו מעט */
+    padding: 100px 4% 40px; 
+    background-color: #141414;
+    min-height: 100vh;
+    direction: rtl;
+    box-sizing: border-box;
+}
+
+.my-list-page h1 {
+    color: #D4AF37;
+    font-size: clamp(24px, 5vw, 36px); /* ה-3vw הועלה ל-5vw כדי שיהיה בולט יותר במסכי ביניים */
+    margin-bottom: 30px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* סידור הפריטים ברשת (Grid) רספונסיבית אוטומטית */
+.favorites-grid {
+    display: grid;
+    /* מחשב לבד כמה עמודות נכנסות, מינימום 200 פיקסלים לפריט */
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.favorite-item {
+    background-color: #1e1e1e;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.favorite-item:hover {
+    transform: scale(1.05);
+    border-color: #D4AF37;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+.image-wrapper {
+    width: 100%;
+    aspect-ratio: 16 / 9; /* שומר על יחס גובה-רוחב קבוע של וידאו */
+    overflow: hidden;
+}
+
+.image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* מונע עיוות של התמונה */
+}
+
+.favorite-item p {
+    color: #fff;
+    padding: 12px;
+    margin: 0;
+    font-size: 14px;
+    text-align: center;
+    font-weight: 500;
+    word-break: break-word; /* מונע מטקסט ארוך לצאת מגבולות הכרטיס */
+}
+
+/* הודעה כשהרשימה ריקה */
+.empty-container {
+    text-align: center;
+    margin-top: 70px;
+    padding: 0 20px;
+}
+
+.empty-message {
+    color: #888;
+    font-size: 18px;
+}
+
+/* מיכל הטעינה - מותאם למניעת בעיות גלילה אופקית */
+/* מיכל הטעינה - מתוקן ורספונסיבי לחלוטין */
+.loading-state {
+    display: flex;
+    justify-content: center; 
+    align-items: center;     
+    background-color: #141414; 
+    position: fixed;         
+    
+    /* מתיחה מלאה לכל קצוות חלון הדפדפן ללא שימוש ב-vh/vw או אחוזים */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    
+    z-index: 10000;          
+}
+
+/* האייקון העגול המסתובב */
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 6px solid rgba(212, 175, 55, 0.2); 
+    border-top: 6px solid #D4AF37;           
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* אנימציית הסיבוב */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* התאמה קלה למסכים קטנים מאוד (טלפונים ניידים) */
+@media (max-width: 480px) {
+    .my-list-page {
+        padding: 90px 15px 30px; /* צמצום השוליים הצידיים כדי לתת מקסימום מקום לגריד */
+    }
+    
+    .favorites-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); /* מאפשר לפריטים להתכווץ מעט יותר כדי להציג 2 בעמודה במידת הצורך במקום 1 ענק */
+        gap: 15px; /* הקטנת המרווחים בין הפריטים להתאמה למסך קטן */
+    }
+    
+    .loading-spinner {
+        width: 45px; /* הקטנה קלה של הלואדר בנייד */
+        height: 45px;
+        border-width: 5px;
+    }
+}

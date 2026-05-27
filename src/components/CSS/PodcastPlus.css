@@ -1,0 +1,206 @@
+.podcastplus-page-root {
+  background-color: #2B2B2B;
+  max-width: 100%;
+  overflow-x: hidden;
+  margin: 0;
+  direction: rtl;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HERO PODCASTPLUS */
+.podcastplus-hero-banner {
+  position: relative;
+  width: 100%;
+  min-height: 60vh; /* שינוי ל-min-height מבטיח שהאלמנט לא ייחתך אם יש טקסט רב */
+  height: 80vh;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+}
+
+.podcastplus-hero-banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* תיקון ל-270deg כדי שהחלק הכהה יתחיל מימין, היכן שנמצא הטקסט ב-RTL */
+  background: linear-gradient(270deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 100%);
+}
+
+.podcastplus-hero-text-area {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-right: 5%;
+  padding-left: 5%;
+  text-align: right;
+  color: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.podcastplus-hero-text-area h1 {
+  /* שימוש ב-clamp מאפשר גודל גופן דינמי ורך שמתאים את עצמו לכל מסך */
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin: 0;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+/* FEED PODCASTPLUS */
+.podcastplus-feed-container {
+  padding-top: 30px;
+  flex: 1;
+}
+
+.podcastplus-slider-block {
+  margin-bottom: 40px;
+}
+
+.podcastplus-slider-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-right: 5%; /* שינוי ל-5% כדי שיתיישר עם אזור ה-Hero */
+  padding-left: 5%;
+  margin-bottom: 15px;
+  cursor: pointer;
+  width: fit-content;
+  box-sizing: border-box;
+}
+
+.podcastplus-slider-header h2 {
+  color: #D4AF37;
+  font-size: clamp(20px, 4vw, 24px); /* התאמה גמישה לגודל כותרת הסליידר */
+  margin: 0;
+  font-weight: bold;
+}
+
+.podcastplus-more-link {
+  color: #D4AF37;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  transform: translateX(-10px); /* תיקון כיוון הטרנספורמציה ל-RTL */
+}
+
+.podcastplus-slider-header:hover .podcastplus-more-link {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* BUTTONS PODCASTPLUS */
+.podcastplus-main-btn {
+  padding: 12px 25px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 15px;
+  background-color: #D4AF37;
+  color: black;
+  transition: transform 0.3s ease;
+}
+
+.podcastplus-main-btn:hover {
+  transform: scale(1.05);
+}
+
+/* FOOTER PODCASTPLUS */
+.podcastplus-site-footer {
+  background-color: #1a1a1a;
+  color: #D4AF37;
+  padding: 30px 5%;
+  margin-top: 50px;
+  border-top: 1px solid #333;
+  box-sizing: border-box;
+}
+
+.podcastplus-footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.podcastplus-footer-links {
+  display: flex;
+  list-style: none;
+  gap: 25px;
+  margin: 0;
+  padding: 0;
+}
+
+.podcastplus-footer-links a {
+  color: #D4AF37;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.3s;
+}
+
+.podcastplus-footer-links a:hover {
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   מדיה קוואריז מעודכנים לרספונסיביות מלאה
+   ========================================================================== */
+
+/* טאבלטים ומסכים בינוניים */
+@media (max-width: 768px) {
+  .podcastplus-hero-banner {
+    height: 60vh; /* צמצום גובה הבאנר במסכים בינוניים */
+  }
+
+  .podcastplus-hero-text-area,
+  .podcastplus-slider-header {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .podcastplus-more-link {
+    opacity: 1;
+    transform: none;
+  }
+
+  .podcastplus-footer-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .podcastplus-footer-links {
+    justify-content: center;
+    flex-wrap: wrap; /* מניעת גלישה של הקישורים בפוטר */
+    gap: 15px;
+  }
+}
+
+/* טלפונים ניידים ומסכים קטנים */
+@media (max-width: 480px) {
+  .podcastplus-hero-banner {
+    height: auto;
+    padding: 60px 0; /* מעבר לגובה מבוסס תוכן במובייל */
+  }
+
+  .podcastplus-hero-text-area {
+    text-align: center; /* מרחב טקסט ממורכז נראה טוב יותר בניידים */
+    padding: 0 20px;
+  }
+
+  .podcastplus-main-btn {
+    width: 100%; /* כפתור ברוחב מלא קל יותר ללחיצה עם האגודל */
+    box-sizing: border-box;
+  }
+
+  .podcastplus-slider-header {
+    padding-right: 16px;
+    padding-left: 16px;
+    width: 100%;
+    justify-content: space-between; /* פריסת הלינק והכותרת לצדדים במובייל */
+  }
+}

@@ -1,0 +1,241 @@
+.video-player-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background-color: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.main-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.main-video::-webkit-media-controls {
+  display: none !important;
+}
+
+.custom-controls-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+  padding: 10px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  direction: rtl;
+  color: #cfcfcf;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+  z-index: 10;
+}
+
+.video-player-wrapper:hover .custom-controls-bar {
+  opacity: 1;
+}
+
+/* --- פס התקדמות דק ונקי ללא מסגרות או עזרים בולטים --- */
+.vc-progress-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 4px 0; /* מרווח קל מאוד למניעת חיתוך */
+}
+
+.vc-progress-bar {
+position:absolute;
+  left:0; right:0; bottom:20px;
+  padding:10px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:px;
+  background:linear-gradient(to top, rgba(0,0,0,.75), rgba(0,0,0,.15));
+  color:#cfcfcf;
+  font-size:13px;
+}
+
+.vc-progress-bar::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, #D4AF37 var(--progress-percent, 0%), rgba(255, 255, 255, 0.2) var(--progress-percent, 0%));
+  height: 100%;
+  border-radius: 2px;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* עיגול לסימון ההתחלה */
+.vc-progress-bar::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #D4AF37;
+  cursor: pointer;
+  margin-top: -4.5px;
+  transition: transform 0.15s ease;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.vc-progress-bar::-moz-range-thumb {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.vc-progress-bar::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* --- שורת הכפתורים --- */
+.controls-buttons-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.vc-right-group, .vc-left-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.vc-plain-btn {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d0d0d0;
+  transition: color 0.2s ease;
+}
+
+.vc-plain-btn:hover {
+  color: #fff;
+}
+
+.vc-plain-btn svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vc-skip-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-family: system-ui, sans-serif;
+  font-weight: 500;
+}
+
+.vc-skip-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ico-play polygon, .ico-pause rect {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* --- ווליום נפתח --- */
+.vc-volume-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.vc-volume-slider {
+  width: 0;
+  height: 3px;
+  appearance: none;
+  border-radius: 2px;
+  cursor: pointer;
+  direction: ltr;
+  background: #7A7A7A;
+  transition: width 0.3s ease, margin 0.3s ease;
+  opacity: 0;
+  margin-right: 0;
+  accent-color: #D4AF37;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.vc-volume-wrapper.open .vc-volume-slider {
+  width: 80px;
+  opacity: 1;
+  margin-right: 12px;
+}
+
+.vc-volume-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #D4AF37;
+  cursor: pointer;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* --- תפריט מהירות נפתח --- */
+.vc-speed-wrapper {
+  position: relative;
+}
+
+.vc-speed-menu {
+  position: absolute;
+  bottom: 40px;
+  right: 50%;
+  transform: translateX(50%);
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 5px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 20;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.vc-speed-wrapper.open .vc-speed-menu {
+  display: flex;
+}
+
+.vc-speed-menu button {
+  all: unset;
+  cursor: pointer;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #d0d0d0;
+  text-align: center;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.vc-speed-menu button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.vc-plain-btn, .vc-plain-btn *, .vc-speed-menu button {
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}

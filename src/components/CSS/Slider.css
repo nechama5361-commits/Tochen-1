@@ -1,0 +1,203 @@
+/* ===== מבנה כללי וחלון הסליידר ===== */
+.cards-slider {
+  position: relative;
+  width: 96%;
+  margin: 20px auto;
+  direction: rtl;
+  box-sizing: border-box;
+}
+.cards-window {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 10px 0; 
+}
+.cards-track {
+  display: flex;
+  padding: 15px 0;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* מעטפת הקישורים עם האצת GPU מלאה */
+.card-link-wrapper,
+.podcast-card-link,
+.video-card-link {
+  text-decoration: none !important; 
+  outline: none;
+  color: inherit;
+  box-sizing: border-box;
+  display: block;
+  transform: translateZ(0); 
+  will-change: transform; 
+  backface-visibility: hidden;
+  transition: transform 0.25s ease-out;
+}
+
+@media (hover: hover) {
+  .podcast-card-link:hover,
+  .video-card-link:hover,
+  .card-link-wrapper:hover {
+    transform: scale(1.04) translateZ(0);
+    z-index: 5;
+  }
+}
+
+/* ===== כרטיס סליידר פודקאסטים ותכנים נבחרים ===== */
+.custom-podcast-card {
+  width: 100%;
+  background: #222222; 
+  border-radius: 16px; 
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  padding: 0; 
+  display: flex;
+  flex-direction: column;
+}
+.podcast-image-wrapper {
+  width: 100%;
+  aspect-ratio: 16 / 11; 
+  overflow: hidden;
+  background-color: #1a1a1a;
+}
+.podcast-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.podcast-card-content {
+  padding: 14px 12px; 
+}
+.podcast-title-row {
+  display: flex;
+  flex-direction: row-reverse; 
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.podcast-title-row h3 {
+  font-size: 13.5px;
+  margin: 0;
+  color: #ffffff; 
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  flex: 1;
+}
+
+/* תגית מספר פרקים */
+.podcast-episodes-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #111111; 
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.podcast-episodes-badge svg {
+  fill: #ffffff;
+  width: 13px;
+  height: 13px;
+}
+
+/* תגית שפה דינמית */
+.podcast-language-badge {
+  display: flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.lang-badge-hebrew {
+  background-color: #d4af37; /* צהוב עברית */
+  color: #111111;
+}
+.lang-badge-yiddish {
+  background-color: #27ae60; /* ירוק אידיש */
+  color: #ffffff;
+}
+
+/* ===== כרטיס וידאו ודוקו (יחס 16:9) ===== */
+.standard-video-card {
+  width: 100%;
+  background: #1e1e1e;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+.video-image-wrapper {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.video-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-card-content {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.video-card-content h4 {
+  font-size: 13px;
+  margin: 0;
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.video-duration {
+  font-size: 11px;
+  color: #aaa;
+}
+
+/* ===== חיצים ===== */
+.slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 60px;
+  width: 50px;
+  background: none;
+  color: white;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  font-size: 50px;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+}
+.prev-btn { right: -10px; }
+.next-btn { left: -10px; }
+.slider-btn.disabled { opacity: 0; pointer-events: none; }
+
+/* ===== רספונסיביות מלאה וחלקה ===== */
+@media (max-width: 1200px) {
+  .card-link-wrapper { flex: 0 0 calc((100% - (12px * 3)) / 4) !important; }
+}
+@media (max-width: 900px) {
+  .card-link-wrapper { flex: 0 0 calc((100% - (12px * 2)) / 3) !important; }
+}
+@media (max-width: 650px) {
+  .cards-slider { width: 94%; }
+  .card-link-wrapper { flex: 0 0 calc((100% - (12px * 1)) / 2) !important; }
+  .prev-btn { right: -15px; }
+  .next-btn { left: -15px; }
+  .podcast-title-row h3 { font-size: 12px; }
+  .podcast-language-badge, .podcast-episodes-badge { padding: 4px 8px; font-size: 10.5px; }
+}
+@media (max-width: 450px) {
+  .card-link-wrapper { flex: 0 0 100% !important; }
+}

@@ -1,0 +1,99 @@
+.profile-selection-screen {
+  background-color: #000;
+  min-height: 100vh; /* שונה מ-height כדי למנוע חיתוך תוכן אם הפרופילים יורדים שורה במובייל */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-family: sans-serif;
+  padding: 40px 20px; /* הוספת פדינג מגן למניעת היצמדות לקצוות המסך בנייד */
+  box-sizing: border-box;
+}
+
+.profiles-container {
+  display: flex;
+  gap: 30px;
+  margin-top: 40px;
+  flex-wrap: wrap; /* מאפשר לפרופילים לרדת שורה בצורה אסתטית כשהמסך צר */
+  justify-content: center; /* שומר על מרכוז הפרופילים גם כשהם מתפצלים לשורות */
+  max-width: 100%;
+}
+
+.profile-card {
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.profile-card:hover {
+  transform: scale(1.1);
+}
+
+.profile-avatar {
+  /* שימוש ב-clamp מאפשר לאוואטר להיות 120px במסכים גדולים ולהצטמצם אוטומטית בניידים */
+  width: clamp(90px, 22vw, 120px);
+  height: clamp(90px, 22vw, 120px);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(28px, 6vw, 40px); /* התאמת גודל הטקסט או האייקון שבתוך האוואטר */
+  font-weight: bold;
+  margin-bottom: 10px;
+  border: 2px solid transparent;
+  box-sizing: border-box;
+}
+
+.profile-card:hover .profile-avatar {
+  border-color: white;
+}
+
+.add-profile .profile-avatar {
+  background-color: #333;
+  color: #888;
+}
+
+/* מיכל מסך הטעינה */
+.loading-state {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #141414;
+  z-index: 9999;
+}
+
+/* האייקון העגול המסתובב */
+.loading-spinner {
+  width: 60px;
+  height: 60px;
+  border: 6px solid rgba(212, 175, 55, 0.2);
+  border-top: 6px solid #D4AF37;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* הגדרת האנימציה */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   חוקי התאמה מיוחדים למסכים קטנים מאוד (מובייל)
+   ========================================================================== */
+@media (max-width: 480px) {
+  .profiles-container {
+    gap: 20px; /* צמצום קל של המרווחים בין הפרופילים כדי לחסוך מקום במסך הנייד */
+    margin-top: 25px;
+  }
+  
+  .profile-selection-screen h1 {
+    font-size: 24px; /* הקטנה קלה של כותרת המסך הראשית (אם קיימת אצלך ב-HTML) */
+  }
+}

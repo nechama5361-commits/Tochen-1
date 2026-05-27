@@ -36,3 +36,15 @@
     transform: rotate(360deg);
   }
 }
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&display=swap');
+
+/* כפייה מוחלטת של הגופן על כל תגית ואלמנט באתר */
+html, body, div, span, p, a, h1, h2, h3, h4, h5, h6, 
+button, input, select, textarea, li, ul, ol, label {
+  font-family: 'Assistant', sans-serif !important;
+}
+
+/* גיבוי לכל שאר האלמנטים הדינמיים */
+*, *::before, *::after {
+  font-family: 'Assistant', sans-serif !important;
+}

@@ -1,0 +1,191 @@
+.doku-page-root {
+  background-color: #2B2B2B;
+  max-width: 100%;
+  overflow-x: hidden;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* כיווניות שפה בסיסית */
+.contact-page.rtl { direction: rtl; }
+.contact-page.ltr { direction: ltr; }
+
+/* HERO DOKU */
+.doku-hero-banner {
+  position: relative;
+  width: 100%;
+  height: 70vh; /* הופחת מעט מ-80 כדי להיראות מאוזן יותר במסכי מחשב */
+  min-height: 450px; /* מבטיח שלא יתכווץ מדי אם יש תוכן קבוע */
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+}
+
+/* ברירת מחדל לגרדיאנט (מתאים ל-RTL - מכהה את צד ימין שבו נמצא הטקסט) */
+.doku-hero-banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(270deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0) 100%);
+}
+
+/* התאמת כיוון הגרדיאנט עבור אנגלית (LTR - מכהה את צד שמאל) */
+.contact-page.ltr .doku-hero-banner::before {
+  background: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0) 100%);
+}
+
+.doku-hero-text-area {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 5%;
+  color: #FFFFFF;
+}
+
+.contact-page.rtl .doku-hero-text-area { text-align: right; }
+.contact-page.ltr .doku-hero-text-area { text-align: left; }
+
+.doku-hero-text-area h1 {
+  font-size: 3.5rem;
+  font-size: clamp(2rem, 5vw, 3.5rem); /* משתמש ב-clamp כדי להתאים את הפונט אוטומטית לרוחב המסך */
+  margin: 0;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+/* FEED DOKU */
+.doku-feed-container {
+  padding-top: 60px; /* הופחת מ-100 כדי שלא יהיה חלל ריק ענק בין ה-Hero לתוכן */
+  flex: 1;
+}
+
+.doku-slider-block {
+  margin-bottom: 40px;
+}
+
+.doku-slider-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 5%; /* הותאם לריפוד הכללי של העמוד למראה אחיד */
+  margin-bottom: 15px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.doku-slider-header h2 {
+  color: #D4AF37;
+  font-size: 24px;
+  margin: 0;
+  font-weight: bold;
+}
+
+.doku-more-link {
+  color: #D4AF37;
+  font-size: 14px;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+/* התאמת כיוון האנימציה של כפתור ה"עוד" לפי כיוון השפה */
+.contact-page.rtl .doku-more-link { transform: translateX(10px); }
+.contact-page.ltr .doku-more-link { transform: translateX(-10px); }
+
+.doku-slider-header:hover .doku-more-link {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* BUTTONS DOKU */
+.doku-main-btn {
+  padding: 12px 25px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 15px;
+  background-color: #D4AF37;
+  color: black;
+  transition: transform 0.3s ease;
+}
+
+.doku-main-btn:hover {
+  transform: scale(1.05);
+}
+
+/* FOOTER DOKU */
+.doku-site-footer {
+  background-color: #1a1a1a;
+  color: #D4AF37;
+  padding: 30px 5%;
+  margin-top: 50px;
+  border-top: 1px solid #333;
+}
+
+.doku-footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.doku-footer-links {
+  display: flex;
+  list-style: none;
+  gap: 25px;
+  margin: 0;
+  padding: 0;
+}
+
+.doku-footer-links a {
+  color: #D4AF37;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.3s;
+}
+
+.doku-footer-links a:hover {
+  color: #FFFFFF;
+}
+
+/* RESPONSIVE DOKU */
+@media (max-width: 768px) {
+  .doku-hero-banner {
+    height: 55vh; /* גובה מאוזן יותר לטלפונים ניידים */
+    min-height: 350px;
+  }
+
+  .doku-hero-text-area,
+  .doku-slider-header,
+  .doku-site-footer {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .doku-hero-text-area h1 {
+    font-size: 2.2rem; /* מונע מהכותרת לחרוג מהמסך בנייד */
+  }
+
+  .doku-more-link {
+    opacity: 1;
+    transform: none !important;
+  }
+
+  .doku-footer-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .doku-footer-links {
+    justify-content: center;
+    flex-wrap: wrap; /* מונע מהקישורים בפוטר להידחס בנייד צר */
+    gap: 15px;
+  }
+}

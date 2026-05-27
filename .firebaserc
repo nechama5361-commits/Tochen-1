@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "tochen-one-1"
+  },
+  "targets": {
+    "tochen-one-1": {
+      "hosting": {
+        "main": [
+          "tochen-1"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
