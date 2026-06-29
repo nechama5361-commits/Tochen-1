@@ -1,0 +1,126 @@
+.kids-page {
+  min-height: 100vh;
+  color: white;
+  background-color: #151c66;
+  direction: rtl;
+  font-family: sans-serif;
+}
+.kids-page {
+  background: #151c66;
+  margin: 0;
+  padding-top: 10px;
+}
+
+.header-image{ 
+    
+  /* margin-top: 85px; */
+  width: 400px;
+  height: auto;
+  z-index: 10;
+}
+.header-image {
+  display: block;
+  margin: 90px auto 5px auto;
+  width: 400px;
+  height: auto;
+}
+
+
+/* SECTION & GRID */
+.categories-section { padding: 0px 5%; }
+.categories-section h2 { font-size: 2.2rem; margin-bottom: 35px; }
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 30px;
+}
+
+.category-card {
+  background: #252f92;
+  border-radius: 28px;
+  overflow: hidden;
+  transition: .3s;
+  box-shadow: 0 15px 35px rgba(0,0,0,.25);
+}
+
+.category-card:hover { transform: translateY(-8px); }
+
+.card-image { position: relative; }
+.card-image img { width: 100%; height: 220px; object-fit: cover; display: block; }
+
+.badge {
+  position: absolute; top: 15px; right: 15px;
+  background: #48d868; color: white; padding: 7px 18px;
+  border-radius: 50px; font-size: 14px; font-weight: bold;
+}
+
+.card-content { padding: 22px; }
+.card-content h3 { font-size: 1.7rem; margin-bottom: 18px; }
+.card-content button {
+  width: 100%; border: none; background: #ff5b92; color: white;
+  padding: 14px; border-radius: 14px; cursor: pointer; font-size: 1rem; font-weight: bold;transition: transform 0.35s ease;
+}
+.card-content button:hover{
+ transform: scale(1.08);}
+/* SLIDER */
+.slider2-section { padding: 0 5% 70px; }
+.slider2-row {
+  display: flex; gap: 20px; overflow-x: auto;
+  padding-bottom: 15px; scrollbar-width: none;
+}
+.slider2-row::-webkit-scrollbar { display: none; }
+
+.slider2-card {
+  min-width: 320px; background: #252f92;
+  border-radius: 24px; overflow: hidden; transition: .3s;
+}
+.slider2-card:hover { transform: scale(1.04); }
+.slider2-card img { width: 100%; height: 190px; object-fit: cover; }
+.slider2-title { padding: 18px; font-size: 1.2rem; font-weight: bold; }
+
+@media (max-width: 768px) {
+  .hero { height: 350px; }
+  .hero-logo { width: 80px; }
+}
+
+
+.header-image {
+  display: block;
+  margin: 90px auto 5px auto;
+  width: 400px;
+  height: auto;
+
+  animation: crazyLogo 1.8s cubic-bezier(.17,.89,.32,1.49) forwards;
+}
+
+@keyframes crazyLogo {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-720deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.25) rotate(20deg);
+  }
+
+  80% {
+    transform: scale(0.9) rotate(-10deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+
+.slider2-row {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+}
+
+.slider2-card {
+  flex: 0 0 calc((100% - 60px) / 4);
+}

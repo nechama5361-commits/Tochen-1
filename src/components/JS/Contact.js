@@ -5,6 +5,15 @@ import emailjs from '@emailjs/browser';
 
 const Contact = () => {
   const { t, i18n } = useTranslation();
+  const socialLinks = [
+    { name: 'Instagram', class: 'instagram', icon: 'fa-instagram', url: 'https://www.instagram.com/tochenechad/' },
+    { name: 'Telegram', class: 'telegram', icon: 'fa-telegram', url: 'https://t.me/tochenehlchad' },
+    { name: 'WhatsApp', class: 'whatsapp', icon: 'fa-whatsapp', url: '#' },
+    { name: 'TikTok', class: 'tiktok', icon: 'fa-tiktok', url: 'https://www.tiktok.com/@tochenechad' },
+    { name: 'YouTube', class: 'youtube', icon: 'fa-youtube', url: 'https://www.youtube.com/@%D7%AA%D7%95%D7%9B%D7%9F_%D7%90%D7%97%D7%93' },
+    { name: 'Facebook', class: 'facebook', icon: 'fa-facebook-f', url: 'https://www.facebook.com/profile.php?id=61577051746332' }
+  ];
+  // ---------------
   
   // בדיקה האם השפה הנוכחית היא עברית
   const isRtl = i18n.language === 'he';
@@ -42,7 +51,7 @@ const Contact = () => {
       {/* Info Cards Row */}
       <div className="info-cards-container">
         {/* כרטיס תמיכה */}
-        <div className="info-card">
+        {/* <div className="info-card">
           <div className="card-icon-box purple">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
@@ -52,7 +61,7 @@ const Contact = () => {
           <h3>{t('contact_page.support_card_title')}</h3>
           <p className="card-number" style={{ direction: 'ltr' }}>02-3131401</p>
           <p className="card-subtext">{t('contact_page.support_card_note')}</p>
-        </div>
+        </div> */}
 
         {/* כרטיס אימייל */}
         <div className="info-card">
@@ -63,7 +72,8 @@ const Contact = () => {
             </svg>
           </div>
           <h3>{t('contact_page.email_card_title')}</h3>
-          <p className="card-link-text">info@tochenechad.co.il</p>
+          <p className="card-link-text">e023131400@gmail.com
+</p>
           <p className="card-subtext">{t('contact_page.email_card_note')}</p>
         </div>
 
@@ -75,7 +85,7 @@ const Contact = () => {
             </svg>
           </div>
           <h3>{t('contact_page.content_line_title')}</h3>
-          <p className="card-number" style={{ direction: 'ltr' }}>02-3131400</p>
+          <p className="card-number" style={{ direction: 'ltr' }}>02-3766400</p>
           <p className="card-subtext">{t('contact_page.content_line_note')}</p>
         </div>
       </div>
@@ -119,7 +129,7 @@ const Contact = () => {
 
         {/* Side Panels */}
         <div className="side-panels">
-          <div className="side-panel">
+          {/* <div className="side-panel">
             <h3>{t('contact_page.about_section_title')}</h3>
             <p>{t('contact_page.about_section_body')}</p>
             <div className="stat-row">
@@ -132,7 +142,7 @@ const Contact = () => {
                 <span className="stat-label">{t('contact_page.response_duration_info')}</span>
               </div>
             </div>
-          </div>
+          </div> */}
 
           <div className="side-panel">
             <h3>{t('contact_page.activity_hours_title')}</h3>
@@ -154,10 +164,24 @@ const Contact = () => {
               {t('contact_page.social_media_follow')}
             </h3>
             <div className="social-grid">
+  {socialLinks.map(link => (
+    <a 
+      key={link.name} 
+      href={link.url} 
+      target="_blank" 
+      rel="noreferrer" 
+      className={`social-card ${link.class}`}
+    >
+      {/* <i className={`fa-brands ${link.icon}`}></i> */}
+      <div className="label">{link.name}</div>
+    </a>
+  ))}
+</div>
+            {/* <div className="social-grid">
               {['WhatsApp', 'Telegram', 'Instagram', 'Facebook', 'YouTube', 'TikTok'].map(plat => (
                 <div key={plat} className={`social-btn ${plat.toLowerCase()}`}>{plat}</div>
               ))}
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

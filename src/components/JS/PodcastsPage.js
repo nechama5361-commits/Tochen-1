@@ -1,18 +1,10 @@
+
+
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
-  collection,
-  getDocs,
-  query,
-  where,
-  orderBy,
-  doc,
-  getDoc,
-  updateDoc,
-  arrayUnion,
-  arrayRemove,
-  increment,
-  setDoc
+  collection, getDocs, query, where, orderBy, doc, getDoc, updateDoc,
+  arrayUnion, arrayRemove, increment, setDoc
 } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
 
@@ -20,450 +12,265 @@ import { db } from '../../firebase';
 import '../CSS/PodcastsPage.css';
 import { useTranslation } from 'react-i18next';
 import VideoPlayer from './VideoPlayer';
+import { useAuth } from "../JS/AuthProvider";
+
+
 
 const PodcastPage = () => {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language;
   const auth = getAuth();
+  const { user } = useAuth();
+  const currentProfileId = localStorage.getItem('activeProfileId');
 
   const [episodes, setEpisodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
-
   const [likedEpisodes, setLikedEpisodes] = useState({});
   const [favoriteEpisodes, setFavoriteEpisodes] = useState({});
-  const [isLiking, setIsLiking] = useState({}); 
-  const [activeDescEpisode, setActiveDescEpisode] = useState(null); 
-
-  // מדינות עבור מערכת הדירוג של הפודקאסט הנוכחי - ברירת מחדל ריקה
+  const [isLiking, setIsLiking] = useState({});
   const [podcastRating, setPodcastRating] = useState({ sum: 0, count: 0, ratedUsers: [] });
   const [hoverRating, setHoverRating] = useState(0);
+  const [selectedVideoId, setSelectedVideoId] = useState(null);
+  const [activeDescEpisode, setActiveDescEpisode] = useState(null);
+  const [podcastMetadata, setPodcastMetadata] = useState(null); // הוסף זאת
 
-  const decodedId = useMemo(() => {
-    try {
-      return decodeURIComponent(id || '');
-    } catch (e) {
-      return id || '';
-    }
-  }, [id]);
-
+  const decodedId = useMemo(() => { try { return decodeURIComponent(id || ''); } catch (e) { return id || ''; } }, [id]);
   const cacheKey = `podcast_cache_${decodedId}_${currentLang}`;
   const ratingCacheKey = `podcast_rating_cache_${decodedId}`;
 
-  // 1. מעקב אחר מצב המשתמש וטעינת מועדפים
+  useEffect(() => {
+    const savedCache = localStorage.getItem(cacheKey);
+    const savedRatingCache = localStorage.getItem(ratingCacheKey);
+    if (savedCache) { setEpisodes(JSON.parse(savedCache)); setLoading(false); }
+    if (savedRatingCache) setPodcastRating(JSON.parse(savedRatingCache));
+    const fetchPodcastData = async () => {
+  try {
+    // 1. שליפת הקטגוריה
+    const categoryDoc = await getDoc(doc(db, 'subcategories', decodedId));
+    if (!categoryDoc.exists()) {
+      console.error("Category not found!");
+      setLoading(false);
+      return;
+    }
+    const categoryData = categoryDoc.data();
+    const categoryName = categoryData.nameHe;
+    setPodcastMetadata(categoryData);
+
+    // 2. ניסיון שליפת דירוג (בלי שזה יפיל את כל הפונקציה אם המסמך לא קיים)
+    let ratingObj = { sum: 0, count: 0, ratedUsers: [] };
+    try {
+      const podcastDocSnap = await getDoc(doc(db, 'podcasts', decodedId));
+      if (podcastDocSnap.exists()) {
+        const rData = podcastDocSnap.data();
+        ratingObj = { sum: rData.ratingSum || 0, count: rData.ratingCount || 0, ratedUsers: rData.ratedUsers || [] };
+      }
+    } catch (e) {
+      console.warn("Could not fetch rating, continuing anyway...", e);
+    }
+
+    // 3. שליפת סרטונים (זה החלק שעובד לך)
+    const q = query(
+      collection(db, 'videos'), 
+      where('subCategoryHe', '==', categoryName), 
+      orderBy('createdAt', 'desc')
+    );
+    const querySnapshot = await getDocs(q);
+    const fetchedEpisodes = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+    // 4. עדכון ה-State וה-Cache
+    setEpisodes(fetchedEpisodes);
+    setPodcastRating(ratingObj); // כאן אנחנו מעדכנים את הדירוג אם נמצא
+    
+    // שמירה ל-Cache אם צריך
+    localStorage.setItem(cacheKey, JSON.stringify(fetchedEpisodes));
+    localStorage.setItem(ratingCacheKey, JSON.stringify(ratingObj));
+
+    setLoading(false);
+  } catch (error) { 
+    console.error("Critical error:", error); 
+    setLoading(false); 
+  }
+};
+
+
+    fetchPodcastData();
+  }, [decodedId, cacheKey, ratingCacheKey]);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
-      if (user) {
-        const activeProfileId = localStorage.getItem('activeProfileId');
-        if (activeProfileId) {
-          try {
-            const profileRef = doc(db, 'users', user.uid, 'profiles', activeProfileId);
-            const profileSnap = await getDoc(profileRef);
-            if (profileSnap.exists()) {
-              const favList = profileSnap.data().favorites || [];
-              const favMap = {};
-              favList.forEach(item => {
-                if (item.id) favMap[item.id] = true;
-              });
-              setFavoriteEpisodes(favMap);
-            }
-          } catch (error) {
-            console.error("Error fetching initial user data:", error);
-          }
+      if (user && currentProfileId) {
+        const profileSnap = await getDoc(doc(db, 'users', user.uid, 'profiles', currentProfileId));
+        if (profileSnap.exists()) {
+          const favList = profileSnap.data().favorites || [];
+          const favMap = {}; favList.forEach(item => { if (item.id) favMap[item.id] = true; });
+          setFavoriteEpisodes(favMap);
         }
       }
     });
     return () => unsubscribe();
-  }, [auth]);
-
-  // 2. עדכון הלייקים המקומיים בכל פעם שרשימת הפרקים משתנה או המשתמש משתנה
-  useEffect(() => {
-    if (currentUser && episodes.length > 0) {
-      const activeProfileId = localStorage.getItem('activeProfileId');
-      if (activeProfileId) {
-        const profileIdentifier = `${currentUser.uid}_${activeProfileId}`;
-        const initialLikesMap = {};
-        episodes.forEach(ep => {
-          if (ep.likes && ep.likes.includes(profileIdentifier)) {
-            initialLikesMap[ep.id] = true;
-          }
-        });
-        setLikedEpisodes(initialLikesMap);
-      }
-    }
-  }, [currentUser, episodes]);
-
-  // 3. שליפת פרקי הפודקאסט מ-Firestore + שליפת הדירוג האמיתי
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchPodcastData = async () => {
-      // א. טעינה ראשונית מהירה מהקאש (מונע ריצודים)
-      const savedCache = localStorage.getItem(cacheKey);
-      const savedRatingCache = localStorage.getItem(ratingCacheKey);
-
-      if (savedCache) {
-        setEpisodes(JSON.parse(savedCache));
-        setLoading(false);
-      } else {
-        setLoading(true);
-      }
-
-      if (savedRatingCache) {
-        setPodcastRating(JSON.parse(savedRatingCache));
-      }
-
-      try {
-        // ב. משיכת פרקים מעודכנים מהרשת
-        const q = query(
-          collection(db, 'videos'),
-          where('subCategoryHe', '==', decodedId),
-          orderBy('createdAt', 'desc')
-        );
-        const querySnapshot = await getDocs(q);
-        const fetchedEpisodes = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
-
-        // ג. משיכת הדירוג המעודכן מהרשת
-        const podcastDocRef = doc(db, 'podcasts', decodedId);
-        const podcastDocSnap = await getDoc(podcastDocRef);
-        
-        let ratingObj = { sum: 0, count: 0, ratedUsers: [] };
-        if (podcastDocSnap.exists()) {
-          const rData = podcastDocSnap.data();
-          ratingObj = {
-            sum: rData.ratingSum || 0,
-            count: rData.ratingCount || 0,
-            ratedUsers: rData.ratedUsers || []
-          };
-        }
-
-        if (isMounted) {
-          setEpisodes(fetchedEpisodes);
-          setPodcastRating(ratingObj);
-          
-          // עדכון ה-Cache לצורך הביקור הבא
-          localStorage.setItem(cacheKey, JSON.stringify(fetchedEpisodes));
-          localStorage.setItem(ratingCacheKey, JSON.stringify(ratingObj));
-        }
-      } catch (error) {
-        console.error('Firestore Fetch Error:', error);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    fetchPodcastData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [decodedId, cacheKey, ratingCacheKey]);
-
-  // 4. עיבוד הנתונים והתאמת השדות לשפה הנוכחית
+  }, [auth, currentProfileId]);
   const podcastData = useMemo(() => {
-    if (episodes.length === 0) return null;
-    const isEn = currentLang === 'en';
-
-    const getEpisodeNumber = (ep) => {
-      const title = isEn ? (ep.titleEn || '') : (ep.titleHe || '') ;
-      const match = title.match(/(\d+)\s*$/) || title.match(/(?:פרק|Episode)\s*(\d+)/i);
-      return match ? parseInt(match[1], 10) : 0;
-    };
-
-    const sortedEpisodes = [...episodes].sort((a, b) => {
-      const aNum = getEpisodeNumber(a);
-      const bNum = getEpisodeNumber(b);
-      if (aNum !== bNum) return bNum - aNum; 
-      return (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0);
-    });
-
-    return {
-      title: (isEn ? sortedEpisodes[0].subCategoryEn : sortedEpisodes[0].subCategoryHe) || '',
-      description: isEn ? (sortedEpisodes[0].descriptionEn || '') : (sortedEpisodes[0].descriptionHe || ''),
-      img: sortedEpisodes[0].thumbnailUrl || '',
-      episodes: sortedEpisodes.map((ep) => ({
-        id: ep.id,
-        title: (isEn ? ep.titleEn : ep.titleHe) || '',
-        descriptionHe: ep.descriptionHe || '',
-        videoUrl: ep.videoUrl || '',
-        thumbnail: ep.thumbnailUrl || '' // תוקן: שולף כעת בצורה נכונה את השדה thumbnailUrl מתוך ה-DB
-      }))
-    };
-  }, [episodes, currentLang]);
-
-  // חישוב ממוצע הדירוג
-  const averageRating = useMemo(() => {
-    if (podcastRating.count === 0) return 0;
-    return Math.round((podcastRating.sum / podcastRating.count) * 10) / 10;
-  }, [podcastRating]);
-
-  // פונקציית דירוג
-  const handleRatePodcast = async (starsValue) => {
-    if (!currentUser) {
-      alert("יש להתחבר כדי לדרג את הפודקאסט");
-      return;
-    }
-
-    const activeProfileId = localStorage.getItem('activeProfileId');
-    const profileIdentifier = `${currentUser.uid}_${activeProfileId || 'default'}`;
-
-    if (podcastRating.ratedUsers.includes(profileIdentifier)) {
-      alert("כבר דירגת פודקאסט זה בעבר");
-      return;
-    }
-
-    // עדכון אופטימי מהיר ב-UI ובקאש
-    const updatedRating = {
-      sum: podcastRating.sum + starsValue,
-      count: podcastRating.count + 1,
-      ratedUsers: [...podcastRating.ratedUsers, profileIdentifier]
-    };
-    setPodcastRating(updatedRating);
-    localStorage.setItem(ratingCacheKey, JSON.stringify(updatedRating));
-
-    try {
-      const podcastDocRef = doc(db, 'podcasts', decodedId);
-      await setDoc(podcastDocRef, {
-        ratingSum: increment(starsValue),
-        ratingCount: increment(1),
-        ratedUsers: arrayUnion(profileIdentifier)
-      }, { merge: true });
-    } catch (error) {
-      console.error("Error saving rating:", error);
-      setPodcastRating(podcastRating);
-    }
-  };
-
-  // פונקציית לייקים
-  const toggleLike = async (episodeId) => {
-    if (!currentUser) {
-      alert("יש להתחבר כדי לסמן לייק");
-      return;
-    }
-    const activeProfileId = localStorage.getItem('activeProfileId');
-    if (!activeProfileId) return;
-
-    if (isLiking[episodeId]) return;
-    setIsLiking(prev => ({ ...prev, [episodeId]: true }));
-
-    const profileIdentifier = `${currentUser.uid}_${activeProfileId}`;
-    const videoRef = doc(db, 'videos', episodeId);
-    const isCurrentlyLiked = likedEpisodes[episodeId];
-
-    setLikedEpisodes(prev => ({ ...prev, [episodeId]: !isCurrentlyLiked }));
-
-    try {
-      if (isCurrentlyLiked) {
-        await updateDoc(videoRef, { likes: arrayRemove(profileIdentifier) });
-      } else {
-        await updateDoc(videoRef, { likes: arrayUnion(profileIdentifier) });
-      }
-
-      setEpisodes(prevEpisodes => {
-        const updated = prevEpisodes.map(ep => {
-          if (ep.id === episodeId) {
-            const currentLikes = ep.likes || [];
-            return {
-              ...ep,
-              likes: isCurrentlyLiked 
-                ? currentLikes.filter(id => id !== profileIdentifier)
-                : [...currentLikes, profileIdentifier]
-            };
-          }
-          return ep;
-        });
-        localStorage.setItem(cacheKey, JSON.stringify(updated));
-        return updated;
-      });
-    } catch (error) {
-      console.error("Error updating like:", error);
-      setLikedEpisodes(prev => ({ ...prev, [episodeId]: isCurrentlyLiked }));
-    } finally {
-      setIsLiking(prev => ({ ...prev, [episodeId]: false }));
-    }
-  };
-
-  // פונקציית מועדפים
-  const toggleFavorite = async (episode) => {
-    if (!currentUser) {
-      alert("יש להתחבר כדי להוסיף למועדפים");
-      return;
-    }
-    const activeProfileId = localStorage.getItem('activeProfileId');
-    if (!activeProfileId) return;
-
-    const profileRef = doc(db, 'users', currentUser.uid, 'profiles', activeProfileId);
-    const isCurrentlyFavorite = favoriteEpisodes[episode.id];
-
-    const favoriteItem = {
-      id: episode.id || '',
-      title: episode.title || '',
-      thumbnail: episode.thumbnail || '',
-      videoUrl: episode.videoUrl || ''
-    };
-
-    setFavoriteEpisodes(prev => ({ ...prev, [episode.id]: !isCurrentlyFavorite }));
-
-    try {
-      if (isCurrentlyFavorite) {
-        await updateDoc(profileRef, { favorites: arrayRemove(favoriteItem) });
-      } else {
-        await updateDoc(profileRef, { favorites: arrayUnion(favoriteItem) });
-      }
-
-      const myListCacheKey = `favorites_cache_${currentUser.uid}_${activeProfileId}`;
-      const savedCache = localStorage.getItem(myListCacheKey);
-      let currentFavs = savedCache ? JSON.parse(savedCache) : [];
-
-      if (isCurrentlyFavorite) {
-        currentFavs = currentFavs.filter(item => item.id !== episode.id);
-      } else {
-        currentFavs.push(favoriteItem);
-      }
-      localStorage.setItem(myListCacheKey, JSON.stringify(currentFavs));
-    } catch (error) {
-      console.error("Error updating favorites:", error);
-      setFavoriteEpisodes(prev => ({ ...prev, [episode.id]: isCurrentlyFavorite }));
-    }
-  };
-
-  // פונקציות פתיחה וסגירה של חלוניות התיאור והנגן
-  const openDescModal = (e, ep) => {
-    e.stopPropagation(); 
-    setActiveDescEpisode(ep);
-  };
-
-  const closeDescModal = () => {
-    setActiveDescEpisode(null);
-  };
-
-  const closePlayer = useCallback(() => setIsOpen(false), []);
+  if (episodes.length === 0) return null;
+  const isEn = currentLang === 'en';
+  const sorted = [...episodes].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   
-  const openPlayer = (videoUrl) => {
-    if (!videoUrl) return;
-    setSelectedVideo(videoUrl);
-    setIsOpen(true);
+  const bannerImage = podcastMetadata?.detailsImageUrl || podcastMetadata?.thumbnailUrl
+  ;
+
+  return {
+    title: (isEn ? sorted[0].subCategoryEn : sorted[0].subCategoryHe) || '',
+    description: isEn ? (sorted[0].descriptionEn || '') : (sorted[0].descriptionHe || ''),
+    mainImage: bannerImage, // כאן מוגדרת התמונה שתופיע למעלה
+    episodes: sorted.map((ep) => ({ ...ep, title: (isEn ? ep.titleEn : ep.titleHe) || '', thumbnail: ep.thumbnailUrl || '' }))
+  };
+}, [episodes, currentLang, podcastMetadata]); // הוספנו את podcastMetadata לרשימת התלויות
+
+
+  const averageRating = useMemo(() => podcastRating.count === 0 ? 0 : Math.round((podcastRating.sum / podcastRating.count) * 10) / 10, [podcastRating]);
+
+  const handleRatePodcast = async (starsValue) => {
+    if (!currentUser) return;
+    const profileIdentifier = `${currentUser.uid}_${currentProfileId || 'default'}`;
+    if (podcastRating.ratedUsers.includes(profileIdentifier)) return;
+    setPodcastRating(prev => ({ ...prev, sum: prev.sum + starsValue, count: prev.count + 1, ratedUsers: [...prev.ratedUsers, profileIdentifier] }));
+    await setDoc(doc(db, 'podcasts', decodedId), { ratingSum: increment(starsValue), ratingCount: increment(1), ratedUsers: arrayUnion(profileIdentifier) }, { merge: true });
   };
 
-  if (loading && episodes.length === 0) {
-    return (
-      <div className="loading-state-podcast-page">
-        <div className="loading-spinner-podcast-page"></div>
-      </div>
-    );
-  }
+  const toggleLike = async (episodeId) => {
+    if (!currentUser || isLiking[episodeId]) return;
+    setIsLiking(prev => ({ ...prev, [episodeId]: true }));
+    const profileIdentifier = `${currentUser.uid}_${currentProfileId}`;
+    const isCurrentlyLiked = likedEpisodes[episodeId];
+    setLikedEpisodes(prev => ({ ...prev, [episodeId]: !isCurrentlyLiked }));
+    await updateDoc(doc(db, 'videos', episodeId), { likes: isCurrentlyLiked ? arrayRemove(profileIdentifier) : arrayUnion(profileIdentifier) });
+    setIsLiking(prev => ({ ...prev, [episodeId]: false }));
+  };
 
-  if (!podcastData) {
-    return (
-      <div className="error-state">
-        <h2>{t('podcast_not_found')}</h2>
-        <Link to="/">{t('back_to_home')}</Link>
-      </div>
-    );
-  }
+  const toggleFavorite = async (episode) => {
+    if (!currentUser) return;
+    setFavoriteEpisodes(prev => ({ ...prev, [episode.id]: !prev[episode.id] }));
+    await updateDoc(doc(db, 'users', currentUser.uid, 'profiles', currentProfileId), { favorites: favoriteEpisodes[episode.id] ? arrayRemove(episode) : arrayUnion(episode) });
+  };
+
+  if (loading && episodes.length === 0) return <div className="loading-state-podcast-page"><div className="loading-spinner-podcast-page"></div></div>;
+  if (!podcastData) return <div className="error-state"><h2>{t('podcast_not_found')}</h2><Link to="/">{t('back_to_home')}</Link></div>;
 
   return (
     <div className="podcast-page-wrapper">
       <div className="top-container">
-        <Link to="/" className="back-link-text">{t('back_to_home')}</Link>
-        <div className="main-image-container">
-          <img src={podcastData.img} alt={podcastData.title} className="podcast-main-img" />
-        </div>
+       <img 
+    src={podcastData.mainImage} 
+    alt={podcastData.title} 
+    className="podcast-main-img" 
+    
+  />
       </div>
-
       <div className="description-section">
         <h1 className="podcast-title">{podcastData.title}</h1>
-
-        {/* בלוק הדירוג */}
+     
         <div className="podcast-rating-wrapper">
-          <span className="rating-text-summary">
-            {averageRating > 0 ? averageRating : 0} ({podcastRating.count} {t('דירוגים')})
-          </span>
+  <span className="rating-text-summary">
+    {averageRating} ({podcastRating.count} דירוגים)
+  </span>
+
+  <div
+    className="stars-container"
+    onMouseLeave={() => setHoverRating(0)}
+  >
+    {[1, 2, 3, 4, 5].map((star) => (
+      <span
+        key={star}
+        className={`star-item ${
+
           
-          <div className="stars-container">
-            {[5, 4, 3, 2, 1].map((star) => {
-              const isFilled = hoverRating ? star <= hoverRating : star <= Math.round(averageRating);
-              return (
-                <span
-                  key={star}
-                  className={`star-item ${isFilled ? 'filled' : ''}`}
-                  onMouseEnter={() => setHoverRating(star)}
-                  onMouseLeave={() => setHoverRating(0)}
-                  onClick={() => handleRatePodcast(star)}
-                  title={`דרג ${star} כוכבים`}
-                >
-                  ★
-                </span>
-              );
-            })}
-          </div>
-        </div>
-
-        {podcastData.description && <p className="podcast-desc">{podcastData.description}</p>}
+          star <= (hoverRating || Math.round(averageRating))
+            ? 'filled'
+            : ''
+        }`}
+        onMouseEnter={() => setHoverRating(star)}
+        onClick={() => handleRatePodcast(star)}
+      >
+        ★
+      </span>
+    ))}
+  </div>
+</div>
+        <p className="podcast-desc">{podcastData.description}</p>
       </div>
-
       <div className="episodes-list">
         {podcastData.episodes.map((ep) => (
-          <div key={ep.id} className="episode-row" onClick={(e) => openDescModal(e, ep)}>
-            <button className="play-button" onClick={(e) => { e.stopPropagation(); openPlayer(ep.videoUrl); }}>▶</button>
-
+          <div key={ep.id} className="episode-row" onClick={() => setActiveDescEpisode(ep)}>
+            <button className="play-button" onClick={(e) => { e.stopPropagation(); setSelectedVideo(ep.videoUrl); setSelectedVideoId(ep.id); setIsOpen(true); }}>▶</button>
             <div className="episode-info">
               <h4 className="episode-title">{ep.title}</h4>
               <span className="info-badge">{t('לחץ לפרטים')}</span>
             </div>
-
             <div className="episode-actions-vertical" onClick={(e) => e.stopPropagation()}>
-              <button className={`action-btn like-btn ${likedEpisodes[ep.id] ? 'active' : ''}`} onClick={() => toggleLike(ep.id)} disabled={isLiking[ep.id]}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill={likedEpisodes[ep.id] ? "#3b82f6" : "none"} stroke={likedEpisodes[ep.id] ? "#3b82f6" : "currentColor"} strokeWidth="2">
-                  <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
-                </svg>
-              </button>
+              <button className={`action-btn like-btn ${likedEpisodes[ep.id] ? 'active' : ''}`} onClick={() => toggleLike(ep.id)}><svg width="18" height="18" viewBox="0 0 24 24" fill={likedEpisodes[ep.id] ? "#3b82f6" : "none"} stroke={likedEpisodes[ep.id] ? "#3b82f6" : "currentColor"} strokeWidth="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg></button>
+<button
+  className={`action-btn favorite-btn ${favoriteEpisodes[ep.id] ? 'active' : ''}`}
+  onClick={() => toggleFavorite(ep)}
+>
+  <span className="custom-tooltip">
+  {favoriteEpisodes[ep.id]
+    ? 'הסר מהמועדפים'
+    : 'הוסף למועדפים'}
+</span>
 
-              <button className={`action-btn favorite-btn ${favoriteEpisodes[ep.id] ? 'active' : ''}`} onClick={() => toggleFavorite(ep)}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill={favoriteEpisodes[ep.id] ? "#ef4444" : "none"} stroke={favoriteEpisodes[ep.id] ? "#ef4444" : "currentColor"} strokeWidth="2">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                </svg>
-              </button>
-            </div>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill={favoriteEpisodes[ep.id] ? "#ef4444" : "none"}
+    stroke={favoriteEpisodes[ep.id] ? "#ef4444" : "currentColor"}
+    strokeWidth="2"
+  >
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+  </svg>
+</button>              
+<div className="views-display">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
 
-            <div className="thumb-container">
-              <img 
-                src={ep.thumbnail || podcastData.img} 
-                alt="" 
-                className="episode-thumb-rect" 
-                onError={(e) => { e.target.onerror = null; e.target.src = podcastData.img; }}
-              />
+  <span>{ep.views || 0}</span>
+</div>
             </div>
+<div className="thumb-container">
+  <img 
+    src={ep.thumbnail || podcastData.mainImage} 
+    alt="" 
+    className="episode-thumb-rect" 
+    onError={(e) => { e.target.src = podcastData.mainImage; }} 
+  />
+</div>
           </div>
         ))}
       </div>
-
       {isOpen && (
-        <div className="video-overlay" onClick={closePlayer}>
+        <div className="video-overlay" onClick={() => setIsOpen(false)}>
           <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="close-modal" onClick={closePlayer}>✕</button>
-            <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}><VideoPlayer url={selectedVideo} /></div>
+            <button className="close-modal" onClick={() => setIsOpen(false)}>✕</button>
+            <VideoPlayer url={selectedVideo} videoId={selectedVideoId} user={user} profileId={currentProfileId} />
           </div>
         </div>
       )}
-
-      {activeDescEpisode && (
-        <div className="desc-overlay" onClick={closeDescModal}>
-          <div className="desc-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="close-desc-modal" onClick={closeDescModal}>✕</button>
-            <h3 className="desc-modal-title">{activeDescEpisode.title}</h3>
-            <div className="desc-modal-divider"></div>
-            <p className="desc-modal-text">{activeDescEpisode.descriptionHe || t('אין תיאור זמין עבור פרק זה.')}</p>
-          </div>
-        </div>
-      )}
+      {activeDescEpisode && <div className="desc-overlay" onClick={() => setActiveDescEpisode(null)}><div className="desc-modal" onClick={(e) => e.stopPropagation()}><button className="close-desc-modal" onClick={() => setActiveDescEpisode(null)}>✕</button><h3 className="desc-modal-title">{activeDescEpisode.title}</h3><p className="desc-modal-text">{activeDescEpisode.descriptionHe || t('אין תיאור זמין עבור פרק זה.')}</p></div></div>}
     </div>
   );
 };

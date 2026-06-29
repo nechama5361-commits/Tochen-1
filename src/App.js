@@ -122,6 +122,11 @@
 // }
 
 // export default App;
+
+
+
+
+
 import React, { useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 // הוספת doc ו-getDoc לייבוא כדי לפתור את שגיאת ה-Undefined
@@ -141,6 +146,7 @@ import ProfileSelection from "./components/JS/ProfileSelection";
 import MyList from './components/JS/MyList';
 import SingleVideoTestPage from "./components/JS/singleVideoTestPage";
 import AddVideo from "./components/JS/AddVideo";
+import Kids from "./components/JS/Kids"
 import { useTranslation } from 'react-i18next';
 
 function App() {
@@ -198,6 +204,8 @@ function App() {
         <Route path="/my-list" element={<MyList />} />
         <Route path="/singleVideoTestPage" element={<SingleVideoTestPage/>} />
         <Route path="/add-video" element={<AddVideo />} />
+        <Route path="/kids" element={<Kids />} />
+
 
 
 

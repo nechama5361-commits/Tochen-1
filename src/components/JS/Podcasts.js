@@ -1,243 +1,11 @@
-// // import React, { useState, useEffect, useCallback } from 'react';
-// // import Slider from "../JS/Slider";
-// // import { SpecialHorizontalCard } from "./CardComponents"; 
-// // import AllContentModal from "../JS/AllContentModal";
-// // import VideoPlayer from './VideoPlayer'; 
-// // import "../CSS/Podcasts.css";
 
-// // import { db } from '../../firebase';
-// // import { collection, getDocs, query, orderBy } from 'firebase/firestore';
-// // import { useTranslation } from 'react-i18next';
-
-// // function Podcasts() {
-// //   const [podModalData, setPodModalData] = useState({ isOpen: false, title: '', data: [] });
-
-// //   const [hebrewPodcasts, setHebrewPodcasts] = useState([]);
-// //   const [englishPodcasts, setEnglishPodcasts] = useState([]);
-// //   const [yiddishPodcasts, setYiddishPodcasts] = useState([]);
-
-// //   // מדינות עבור חלונית הנגן הישיר
-// //   const [isVideoOpen, setIsVideoOpen] = useState(false);
-// //   const [selectedVideo, setSelectedVideo] = useState(null);
-
-// //   const { t, i18n } = useTranslation();
-
-// //   useEffect(() => {
-// //     document.documentElement.dir = i18n.language === 'he' ? 'rtl' : 'ltr';
-// //   }, [i18n.language]);
-
-// //   useEffect(() => {
-// //     const cached = localStorage.getItem('podcasts_page_cache');
-// //     if (cached) {
-// //       const parsed = JSON.parse(cached);
-// //       setHebrewPodcasts(parsed.hebrew || []);
-// //       setEnglishPodcasts(parsed.english || []);
-// //       setYiddishPodcasts(parsed.yiddish || []);
-// //     }
-
-// //     const fetchLatestPodcasts = async () => {
-// //       try {
-// //         const vidsRef = collection(db, 'videos');
-// //         const q = query(vidsRef, orderBy('createdAt', 'desc'));
-// //         const snapshot = await getDocs(q);
-
-// //         const hebrewMap = {};
-// //         const englishList = [];
-// //         const yiddishList = [];
-
-// //         snapshot.forEach((doc) => {
-// //           const data = doc.data();
-// //           const category = data.subCategoryHe;
-// //           if (!category) return;
-
-// //           // מבנה הכותרת המאוחדת: שם הפודקאסט | שם המארח
-// //           const host = i18n.language === 'en' ? data.hostNameEn || data.hostNameHe : data.hostNameHe;
-// //           const fullTitle = host ? `${category} | ${host}` : category;
-
-// //           // שליפה דינמית של השפה מה-DB ונרמול הערך
-// //           const dbLang = data.videoLanguage ? data.videoLanguage.trim().toLowerCase() : 'hebrew';
-
-// //           let currentLabel = 'עברית';
-// //           let currentBadgeClass = 'lang-badge-hebrew';
-
-// //           if (dbLang === 'yiddish' || dbLang === 'אידיש' || dbLang === 'yi') {
-// //             currentLabel = 'אידיש';
-// //             currentBadgeClass = 'lang-badge-yiddish';
-// //           } else if (dbLang === 'english' || dbLang === 'אנגלית' || dbLang === 'en') {
-// //             currentLabel = 'אנגלית';
-// //             currentBadgeClass = 'lang-badge-english';
-// //           } else if (dbLang === 'hebrew' || dbLang === 'עברית' || dbLang === 'he') {
-// //             currentLabel = 'עברית';
-// //             currentBadgeClass = 'lang-badge-hebrew';
-// //           } else {
-// //             currentLabel = data.videoLanguage;
-// //             currentBadgeClass = 'lang-badge-generic';
-// //           }
-
-// //           const baseItem = {
-// //             id: doc.id,
-// //             img: data.thumbnailUrl,
-// //             link: `/watch/${doc.id}`,
-// //             videoUrl: data.videoUrl || '', 
-// //             fullTitle: fullTitle,
-// //             isDirectVideo: true, 
-// //             languageLabel: currentLabel, 
-// //             badgeClass: currentBadgeClass 
-// //           };
-
-// //           // 1. לוגיקה לעברית - הפרק האחרון בלבד מכל סדרה
-// //           if (dbLang === 'hebrew' || dbLang === 'עברית' || dbLang === 'he') {
-// //             const existing = hebrewMap[category];
-// //             if (!existing || (data.createdAt?.toMillis?.() > existing.createdAt?.toMillis?.())) {
-// //               hebrewMap[category] = baseItem;
-// //             }
-// //           }
-
-// //           // 2. לוגיקה לאידיש - כל הפרקים שנמצאו
-// //           if (dbLang === 'yiddish' || dbLang === 'אידיש' || dbLang === 'yi') {
-// //             yiddishList.push(baseItem);
-// //           }
-
-// //           // 3. לוגיקה לאנגלית - כל הפרקים שנמצאו
-// //           if (dbLang === 'english' || dbLang === 'אנגלית' || dbLang === 'en') {
-// //             englishList.push(baseItem);
-// //           }
-// //         });
-
-// //         const result = {
-// //           hebrew: Object.values(hebrewMap),
-// //           english: englishList,
-// //           yiddish: yiddishList,
-// //         };
-
-// //         setHebrewPodcasts(result.hebrew);
-// //         setEnglishPodcasts(result.english);
-// //         setYiddishPodcasts(result.yiddish);
-
-// //         localStorage.setItem('podcasts_page_cache', JSON.stringify(result));
-
-// //       } catch (err) {
-// //         console.error(err);
-// //       }
-// //     };
-
-// //     fetchLatestPodcasts();
-// //   }, [i18n.language]);
-
-// //   const openPodModal = (title, data) => {
-// //     setPodModalData({ isOpen: true, title, data });
-// //   };
-
-// //   const closePlayer = useCallback((e) => {
-// //     if (e) e.stopPropagation();
-// //     setIsVideoOpen(false);
-// //   }, []);
-
-// //   // הפונקציה המרכזית עם עצירת הבעבועה (stopPropagation)
-// //   const handleCardClick = (e, item) => {
-// //     e.preventDefault();
-// //     e.stopPropagation(); // מונע מהסליידר לסגור את המודל מיד לאחר הפתיחה
-// //     if (item.videoUrl) {
-// //       setSelectedVideo(item.videoUrl);
-// //       setIsVideoOpen(true);
-// //     }
-// //   };
-
-// //   return (
-// //     <div className="podcasts-page-wrapper">
-// //       <div className="podcasts-content-body">
-
-// //         {/* סליידר עברית */}
-// //         {hebrewPodcasts.length > 0 && (
-// //           <section className="podcasts-row">
-// //             <div className="podcasts-row-header" onClick={() => openPodModal("עברית", hebrewPodcasts)}>
-// //               <h2>{t('podcasts_hebrew')}</h2>
-// //             </div>
-// //             <Slider 
-// //               data={hebrewPodcasts} 
-// //               perView={5} 
-// //               gap={12} 
-// //               currentLang={i18n.language} 
-// //               renderItem={(item) => (
-// //                 <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-// //                   <SpecialHorizontalCard item={item} />
-// //                 </div>
-// //               )}
-// //             />
-// //           </section>
-// //         )}
-
-// //         {/* סליידר אידיש */}
-// //         {yiddishPodcasts.length > 0 && (
-// //           <section className="podcasts-row">
-// //             <div className="podcasts-row-header" onClick={() => openPodModal("אידיש", yiddishPodcasts)}>
-// //               <h2>{t('podcasts_yiddish')}</h2>
-// //             </div>
-// //             <Slider 
-// //               data={yiddishPodcasts} 
-// //               perView={5} 
-// //               gap={12} 
-// //               currentLang={i18n.language} 
-// //               renderItem={(item) => (
-// //                 <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-// //                   <SpecialHorizontalCard item={item} />
-// //                 </div>
-// //               )}
-// //             />
-// //           </section>
-// //         )}
-
-// //         {/* סליידר אנגלית */}
-// //         {englishPodcasts.length > 0 && (
-// //           <section className="podcasts-row">
-// //             <div className="podcasts-row-header" onClick={() => openPodModal("אנגלית", englishPodcasts)}>
-// //               <h2>{t('podcasts_english')}</h2>
-// //             </div>
-// //             <Slider 
-// //               data={englishPodcasts} 
-// //               perView={5} 
-// //               gap={12} 
-// //               currentLang={i18n.language} 
-// //               renderItem={(item) => (
-// //                 <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-// //                   <SpecialHorizontalCard item={item} />
-// //                 </div>
-// //               )}
-// //             />
-// //           </section>
-// //         )}
-
-// //       </div>
-
-// //       <AllContentModal
-// //         isOpen={podModalData.isOpen}
-// //         onClose={() => setPodModalData({ ...podModalData, isOpen: false })}
-// //         title={podModalData.title}
-// //         data={podModalData.data}
-// //       />
-
-// //       {/* חלונית הנגן - מוגנת מפני לחיצות רקע של הסליידר */}
-// //       {isVideoOpen && (
-// //         <div className="video-overlay" onClick={(e) => closePlayer(e)}>
-// //           <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-// //             <button className="close-modal" onClick={(e) => closePlayer(e)}>✕</button>
-// //             <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
-// //               <VideoPlayer url={selectedVideo} />
-// //             </div>
-// //           </div>
-// //         </div>
-// //       )}
-// //     </div>
-// //   );
-// // }
-
-// // export default Podcasts;
 
 
 
 
 
 // import React, { useState, useEffect, useCallback } from 'react';
+// import { useNavigate } from 'react-router-dom';
 // import Slider from "../JS/Slider";
 // import { SpecialHorizontalCard } from "./CardComponents"; 
 // import AllContentModal from "../JS/AllContentModal";
@@ -248,217 +16,194 @@
 // import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 // import { useTranslation } from 'react-i18next';
 
-// function Podcasts() {
-//   const [podModalData, setPodModalData] = useState({ isOpen: false, title: '', data: [] });
+// // ייבוא התמונות
+// import imgPodcast1 from "../../images/podcasts/הקשר.jpg";
+// import imgPodcast2 from "../../images/podcasts/120.jpg";
+// import imgPodcast3 from "../../images/podcasts/ביזנעס.jpg";
+// import imgPodcast4 from "../../images/podcasts/דורות.jpg";
+// import imgPodcast5 from "../../images/podcasts/הארנק.jpg";
+// import imgPodcast6 from "../../images/podcasts/הבורסה.jpg";
+// import imgPodcast7 from "../../images/podcasts/הגלובוס.jpg";
+// import imgPodcast8 from "../../images/podcasts/ההיכל.jpg";
+// import imgPodcast9 from "../../images/podcasts/אנטיק.jpg";
+// import imgPodcast10 from "../../images/podcasts/הוויכוח.jpg";
+// import imgPodcast11 from "../../images/podcasts/הורות.jpg";
+// import imgPodcast12 from "../../images/podcasts/המגייסים.jpg";
+// import imgPodcast13 from "../../images/podcasts/המזמרים.jpg";
+// import imgPodcast14 from "../../images/podcasts/המטפל.jpg";
+// import imgPodcast15 from "../../images/podcasts/המימון.jpg";
+// import imgPodcast16 from "../../images/podcasts/המתבגר.jpg";
+// import imgPodcast17 from "../../images/podcasts/הנפש.jpg";
+// import imgPodcast18 from "../../images/podcasts/הנתינה.jpg";
+// import imgPodcast19 from "../../images/podcasts/הפרסומאי.jpg";
+// import imgPodcast20 from "../../images/podcasts/השף.jpg";
+// import imgPodcast21 from "../../images/podcasts/נדלן.jpg";
+// import imgPodcast22 from "../../images/podcasts/ערליכקייט.jpg";
+// import imgPodcast23 from "../../images/podcasts/עתיקות.jpg";
+// import imgPodcast24 from "../../images/podcasts/שידוכים.jpg";
+// import imgPodcast25 from "../../images/podcasts/תזונה.jpg";
+// import imgPodcast26 from "../../images/podcasts/השתוקקות.jpg";
+// import imgPodcast27 from "../../images/podcasts/העיתונאים.jpg";
+// import imgPodcast28 from "../../images/podcasts/החוקה.jpg";
 
+// const podcastImages = {
+//   "הקשר": imgPodcast1, "120": imgPodcast2, "ביזנעס": imgPodcast3, "דורות": imgPodcast4,
+//   "הארנק": imgPodcast5, "הבורסה": imgPodcast6, "הגלובוס": imgPodcast7, "ההיכל": imgPodcast8,
+//   "אנטיק": imgPodcast9, "הוויכוח": imgPodcast10, "הורות": imgPodcast11, "המגייסים": imgPodcast12,
+//   "המזמרים": imgPodcast13, "המטפל": imgPodcast14, "המימון": imgPodcast15, "המתבגר": imgPodcast16,
+//   "הנפש": imgPodcast17, "הנתינה": imgPodcast18, "הפרסומאי": imgPodcast19, "השף": imgPodcast20,
+//   "נדלן": imgPodcast21, "ערליכקייט": imgPodcast22, "עתיקות": imgPodcast23, "שידוכים": imgPodcast24,
+//   "תזונה": imgPodcast25, "השתוקקות": imgPodcast26,  "העיתונאים": imgPodcast27,  "החוקה": imgPodcast28,
+// };
+
+// const getPodcastImage = (podcastName) => {
+//   const normalizedName = podcastName.replace(/["']/g, '');
+//   return podcastImages[normalizedName.trim()] || '/default-podcast.jpg';
+// };
+
+// function Podcasts() {
+//   const navigate = useNavigate();
+//   const [podModalData, setPodModalData] = useState({ isOpen: false, title: '', data: [] });
 //   const [hebrewPodcasts, setHebrewPodcasts] = useState([]);
 //   const [englishPodcasts, setEnglishPodcasts] = useState([]);
 //   const [yiddishPodcasts, setYiddishPodcasts] = useState([]);
-
-//   const [isVideoOpen, setIsVideoOpen] = useState(false);
-//   const [selectedVideo, setSelectedVideo] = useState(null);
 
 //   const { t, i18n } = useTranslation();
 
 //   useEffect(() => {
 //     document.documentElement.dir = i18n.language === 'he' ? 'rtl' : 'ltr';
 //   }, [i18n.language]);
-
 //   useEffect(() => {
-//     const cached = localStorage.getItem('podcasts_page_cache');
-//     if (cached) {
-//       const parsed = JSON.parse(cached);
-//       setHebrewPodcasts(parsed.hebrew || []);
-//       setEnglishPodcasts(parsed.english || []);
-//       setYiddishPodcasts(parsed.yiddish || []);
-//     }
-
-//     const fetchLatestPodcasts = async () => {
+//     const fetchPodcasts = async () => {
 //       try {
 //         const vidsRef = collection(db, 'videos');
 //         const q = query(vidsRef, orderBy('createdAt', 'desc'));
 //         const snapshot = await getDocs(q);
 
-//         const hebrewMap = {};
-//         const englishList = [];
-//         const yiddishList = [];
+//         const map = { hebrew: {}, yiddish: {} };
 
 //         snapshot.forEach((doc) => {
 //           const data = doc.data();
+//           // סינון: רק אם הקטגוריה הראשית היא "פודקאסטים"
+//           if (data.mainCategoryHe !== 'פודקאסטים') return;
+
 //           const category = data.subCategoryHe;
 //           if (!category) return;
 
-//           // בדיקת תקינות תמונה: אם חסרה, נציג אזהרה או נשלים ערך
-//           const imageUrl = data.thumbnailUrl || ""; 
-//           if (!imageUrl) {
-//             console.warn(`Video ID ${doc.id} is missing a thumbnail.`);
-//           }
+//           const dbLang = (data.videoLanguage || 'hebrew').trim().toLowerCase();
+//           let langKey = 'hebrew';
+//           if (dbLang.includes('yi') || dbLang.includes('yiddish') || dbLang.includes('אידיש')) langKey = 'yiddish';
 
-//           const host = i18n.language === 'en' ? data.hostNameEn || data.hostNameHe : data.hostNameHe;
-//           const fullTitle = host ? `${category} | ${host}` : category;
-
-//           const dbLang = data.videoLanguage ? data.videoLanguage.trim().toLowerCase() : 'hebrew';
-
-//           let currentLabel = 'עברית';
-//           let currentBadgeClass = 'lang-badge-hebrew';
-
-//           if (dbLang === 'yiddish' || dbLang === 'אידיש' || dbLang === 'yi') {
-//             currentLabel = 'אידיש';
-//             currentBadgeClass = 'lang-badge-yiddish';
-//           } else if (dbLang === 'english' || dbLang === 'אנגלית' || dbLang === 'en') {
-//             currentLabel = 'אנגלית';
-//             currentBadgeClass = 'lang-badge-english';
-//           } else if (dbLang === 'hebrew' || dbLang === 'עברית' || dbLang === 'he') {
-//             currentLabel = 'עברית';
-//             currentBadgeClass = 'lang-badge-hebrew';
-//           } else {
-//             currentLabel = data.videoLanguage;
-//             currentBadgeClass = 'lang-badge-generic';
-//           }
-
-//           const baseItem = {
-//             id: doc.id,
-//             img: imageUrl, // מובטח שלא יהיה undefined
-//             link: `/watch/${doc.id}`,
-//             videoUrl: data.videoUrl || '', 
-//             fullTitle: fullTitle,
-//             isDirectVideo: true, 
-//             languageLabel: currentLabel, 
-//             badgeClass: currentBadgeClass 
-//           };
-
-//           if (dbLang === 'hebrew' || dbLang === 'עברית' || dbLang === 'he') {
-//             const existing = hebrewMap[category];
-//             if (!existing || (data.createdAt?.toMillis?.() > existing.createdAt?.toMillis?.())) {
-//               hebrewMap[category] = baseItem;
-//             }
-//           }
-
-//           if (dbLang === 'yiddish' || dbLang === 'אידיש' || dbLang === 'yi') {
-//             yiddishList.push(baseItem);
-//           }
-
-//           if (dbLang === 'english' || dbLang === 'אנגלית' || dbLang === 'en') {
-//             englishList.push(baseItem);
+//           if (!map[langKey][category]) {
+//             map[langKey][category] = {
+//               id: doc.id,
+//               img: getPodcastImage(category),
+//               fullTitle: data.hostNameHe ? `${category} | עם ${data.hostNameHe}` : category,
+//               link: `/podcast/${encodeURIComponent(category.trim())}`,
+//               name: category // שמנו את השם כדי שנוכל למיין לפי המערכים למטה
+//             };
 //           }
 //         });
 
-//         const result = {
-//           hebrew: Object.values(hebrewMap),
-//           english: englishList,
-//           yiddish: yiddishList,
+//         // הגדרת סדר ידני
+//         const heOrder = ["נדל\u0022ן", "החוקה", "הוויכוח", "עתיקות", "הבורסה", "המימון", "דורות", "הפרסומאי", "הגלובוס", "העיתונאים", "השתוקקות", "המתבגר", "שידוכים", "120", "ביזנעס", "הנתינה", "תזונה", "המגייסים", "המטפל", "ההיכל", "הארנק", "הורות", "הקשר", "ערליכקייט", "השף"];
+//         const yiOrder = ["המזמרים", "הנפש", "אנטיק"];
+
+//         // מיון הפודקאסטים לפי הסדר הידני
+//         const sortList = (listMap, order) => {
+//           return order
+//             .map(name => listMap[name])
+//             .filter(Boolean);
 //         };
 
-//         setHebrewPodcasts(result.hebrew);
-//         setEnglishPodcasts(result.english);
-//         setYiddishPodcasts(result.yiddish);
-
-//         localStorage.setItem('podcasts_page_cache', JSON.stringify(result));
-
+//         setHebrewPodcasts(sortList(map.hebrew, heOrder));
+//         setYiddishPodcasts(sortList(map.yiddish, yiOrder));
 //       } catch (err) {
 //         console.error(err);
 //       }
 //     };
 
-//     fetchLatestPodcasts();
+//     fetchPodcasts();
 //   }, [i18n.language]);
 
-//   const openPodModal = (title, data) => {
-//     setPodModalData({ isOpen: true, title, data });
-//   };
+//   // useEffect(() => {
+//   //   const fetchPodcasts = async () => {
+//   //     try {
+//   //       const vidsRef = collection(db, 'videos');
+//   //       const q = query(vidsRef, orderBy('createdAt', 'desc'));
+//   //       const snapshot = await getDocs(q);
 
-//   const closePlayer = useCallback((e) => {
-//     if (e) e.stopPropagation();
-//     setIsVideoOpen(false);
-//   }, []);
+//   //       const map = { hebrew: {}, english: {}, yiddish: {} };
 
-//   const handleCardClick = (e, item) => {
-//     e.preventDefault();
-//     e.stopPropagation(); 
-//     if (item.videoUrl) {
-//       setSelectedVideo(item.videoUrl);
-//       setIsVideoOpen(true);
-//     }
-//   };
+//   //       snapshot.forEach((doc) => {
+//   //         const data = doc.data();
+//   //         const category = data.subCategoryHe;
+//   //         if (!category) return;
+
+//   //         const dbLang = (data.videoLanguage || 'hebrew').trim().toLowerCase();
+          
+//   //         let langKey = 'hebrew';
+//   //         if (dbLang.includes('yi') || dbLang.includes('yiddish') || dbLang.includes('אידיש')) langKey = 'yiddish';
+//   //         else if (dbLang.includes('en') || dbLang.includes('english') || dbLang.includes('אנגלית')) langKey = 'english';
+
+//   //         if (!map[langKey][category]) {
+//   //           map[langKey][category] = {
+//   //             id: doc.id,
+//   //             img: getPodcastImage(category),
+//   //             fullTitle: data.hostNameHe ? `${category} | ${data.hostNameHe}` : category,
+//   //             // הקישור לעמוד הפודקאסט לפי השם
+//   //             link: `/podcast/${encodeURIComponent(category.trim())}`
+//   //           };
+//   //         }
+//   //       });
+
+//   //       setHebrewPodcasts(Object.values(map.hebrew));
+//   //       setEnglishPodcasts(Object.values(map.english));
+//   //       setYiddishPodcasts(Object.values(map.yiddish));
+//   //     } catch (err) {
+//   //       console.error(err);
+//   //     }
+//   //   };
+
+//   //   fetchPodcasts();
+//   // }, [i18n.language]);
+
+//   const openPodModal = (title, data) => setPodModalData({ isOpen: true, title, data });
 
 //   return (
 //     <div className="podcasts-page-wrapper">
 //       <div className="podcasts-content-body">
-//         {hebrewPodcasts.length > 0 && (
-//           <section className="podcasts-row">
-//             <div className="podcasts-row-header" onClick={() => openPodModal("עברית", hebrewPodcasts)}>
-//               <h2>{t('podcasts_hebrew')}</h2>
-//             </div>
-//             <Slider 
-//               data={hebrewPodcasts} 
-//               perView={5} 
-//               gap={12} 
-//               currentLang={i18n.language} 
-//               renderItem={(item) => (
-//                 <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-//                   <SpecialHorizontalCard item={item} />
-//                 </div>
-//               )}
-//             />
-//           </section>
-//         )}
-
-//         {yiddishPodcasts.length > 0 && (
-//           <section className="podcasts-row">
-//             <div className="podcasts-row-header" onClick={() => openPodModal("אידיש", yiddishPodcasts)}>
-//               <h2>{t('podcasts_yiddish')}</h2>
-//             </div>
-//             <Slider 
-//               data={yiddishPodcasts} 
-//               perView={5} 
-//               gap={12} 
-//               currentLang={i18n.language} 
-//               renderItem={(item) => (
-//                 <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-//                   <SpecialHorizontalCard item={item} />
-//                 </div>
-//               )}
-//             />
-//           </section>
-//         )}
-
-//         {englishPodcasts.length > 0 && (
-//           <section className="podcasts-row">
-//             <div className="podcasts-row-header" onClick={() => openPodModal("אנגלית", englishPodcasts)}>
-//               <h2>{t('podcasts_english')}</h2>
-//             </div>
-//             <Slider 
-//               data={englishPodcasts} 
-//               perView={5} 
-//               gap={12} 
-//               currentLang={i18n.language} 
-//               renderItem={(item) => (
-//                 <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-//                   <SpecialHorizontalCard item={item} />
-//                 </div>
-//               )}
-//             />
-//           </section>
-//         )}
+//         {[ 
+//           { list: hebrewPodcasts, title: t('podcasts_hebrew') },
+//           { list: yiddishPodcasts, title: t('podcasts_yiddish') },
+//           { list: englishPodcasts, title: t('podcasts_english') }
+//         ].map((section, idx) => (
+//           section.list.length > 0 && (
+//             <section key={idx} className="podcasts-row">
+//               <div className="podcasts-row-header" onClick={() => openPodModal(section.title, section.list)}>
+//                 <h2>{section.title}</h2>
+//                 <span className="show-all-link">{t('view_all')} &gt;</span>
+//               </div>
+//               <Slider 
+//                 data={section.list} perView={5} gap={12} currentLang={i18n.language} 
+//                 renderItem={(item) => (
+//                   <div onClick={() => navigate(item.link)} style={{ cursor: 'pointer' }}>
+//                     <SpecialHorizontalCard item={item} />
+//                   </div>
+//                 )}
+//               />
+//             </section>
+//           )
+//         ))}
 //       </div>
 
-//       <AllContentModal
-//         isOpen={podModalData.isOpen}
-//         onClose={() => setPodModalData({ ...podModalData, isOpen: false })}
-//         title={podModalData.title}
-//         data={podModalData.data}
+//       <AllContentModal 
+//         isOpen={podModalData.isOpen} 
+//         onClose={() => setPodModalData({ ...podModalData, isOpen: false })} 
+//         title={podModalData.title} 
+//         data={podModalData.data} 
+//         onItemClick={(item) => navigate(item.link)} 
 //       />
-
-//       {isVideoOpen && (
-//         <div className="video-overlay" onClick={(e) => closePlayer(e)}>
-//           <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-//             <button className="close-modal" onClick={(e) => closePlayer(e)}>✕</button>
-//             <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
-//               <VideoPlayer url={selectedVideo} />
-//             </div>
-//           </div>
-//         </div>
-//       )}
 //     </div>
 //   );
 // }
@@ -466,220 +211,263 @@
 // export default Podcasts;
 
 
-import React, { useState, useEffect, useCallback } from 'react';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { useState, useEffect } from 'react';
+// import { useNavigate } from 'react-router-dom';
+// import Slider from "../JS/Slider";
+// import { PodcastCard } from "./CardComponents"; 
+// import AllContentModal from "../JS/AllContentModal";
+// import "../CSS/Podcasts.css";
+// import { db } from '../../firebase';
+// import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+// import { useTranslation } from 'react-i18next';
+
+// function Podcasts() {
+//   const navigate = useNavigate();
+//   const [podModalData, setPodModalData] = useState({ isOpen: false, title: '', data: [] });
+//   const [sections, setSections] = useState([]);
+//   const { t, i18n } = useTranslation();
+
+//   useEffect(() => {
+//     document.documentElement.dir = i18n.language === 'he' ? 'rtl' : 'ltr';
+//   }, [i18n.language]);
+
+//   useEffect(() => {
+//     const fetchPodcasts = async () => {
+//       try {
+//         const vidsRef = collection(db, 'videos');
+//         const q = query(vidsRef, orderBy('createdAt', 'desc'));
+//         const snapshot = await getDocs(q);
+
+//         const map = { hebrew: {}, english: {}, yiddish: {} };
+
+//         snapshot.forEach((doc) => {
+//           const data = doc.data();
+//           if (data.mainCategoryHe !== 'פודקאסטים' || !data.subCategoryHe) return;
+
+//           const category = data.subCategoryHe;
+//           const dbLang = (data.videoLanguage || 'hebrew').trim().toLowerCase();
+          
+//           let langKey = 'hebrew';
+//           if (dbLang.includes('yi') || dbLang.includes('yiddish') || dbLang.includes('אידיש')) langKey = 'yiddish';
+//           else if (dbLang.includes('en') || dbLang.includes('english') || dbLang.includes('אנגלית')) langKey = 'english';
+
+//           if (!map[langKey][category]) {
+//             map[langKey][category] = {
+//               nameHe: category,
+//               hostNameHe: data.hostNameHe || '',
+//               img: data.thumbnailUrl,
+//               episodes: [],
+//               episodesCount: 0
+//             };
+//           }
+          
+//           map[langKey][category].episodes.push({ id: doc.id, ...data });
+//         });
+
+//         // חישוב כמות פרקים ועדכון תמונה לכל פודקאסט
+//         Object.keys(map).forEach(lang => {
+//           Object.keys(map[lang]).forEach(cat => {
+//             map[lang][cat].episodesCount = map[lang][cat].episodes.length;
+//             // התמונה תהיה של הסרטון האחרון שנוסף (הכי חדש)
+//             map[lang][cat].img = map[lang][cat].episodes[0].thumbnailUrl;
+//           });
+//         });
+
+//         const newSections = [
+//           { key: 'hebrew', title: t('podcasts_hebrew'), list: Object.values(map.hebrew) },
+//           { key: 'yiddish', title: t('podcasts_yiddish'), list: Object.values(map.yiddish) },
+//           { key: 'english', title: t('podcasts_english'), list: Object.values(map.english) }
+//         ].filter(s => s.list.length > 0);
+
+//         setSections(newSections);
+//       } catch (err) {
+//         console.error("Error fetching podcasts:", err);
+//       }
+//     };
+
+//     fetchPodcasts();
+//   }, [i18n, t]);
+
+//   return (
+//     <div className="podcasts-page-wrapper">
+//       <div className="podcasts-content-body">
+//         {sections.map((section) => (
+//           <section key={section.key} className="podcasts-row">
+//             <div className="podcasts-row-header" onClick={() => setPodModalData({ isOpen: true, title: section.title, data: section.list })}>
+//               <h2>{section.title}</h2>
+//               <span className="show-all-link">{t('view_all')} &gt;</span>
+//             </div>
+//             <Slider 
+//               data={section.list} perView={5} gap={12} 
+//               renderItem={(item) => (
+//                 <div onClick={() => setPodModalData({ isOpen: true, title: item.nameHe, data: item.episodes })} style={{ cursor: 'pointer' }}>
+//                   <PodcastCard item={item} />
+//                 </div>
+//               )}
+//             />
+//           </section>
+//         ))}
+//       </div>
+
+//       <AllContentModal 
+//         isOpen={podModalData.isOpen} 
+//         onClose={() => setPodModalData({ ...podModalData, isOpen: false })} 
+//         title={podModalData.title} 
+//         data={podModalData.data} 
+//         onItemClick={(item) => { /* לוגיקת פתיחת פרק ספציפי אם צריך */ }} 
+//       />
+//     </div>
+//   );
+// }
+
+// export default Podcasts;
+
+
+
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { getFirestore, collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { useTranslation } from 'react-i18next';
 import Slider from "../JS/Slider";
-import { SpecialHorizontalCard } from "./CardComponents"; 
+import { PodcastCard } from "./CardComponents";
 import AllContentModal from "../JS/AllContentModal";
-import VideoPlayer from './VideoPlayer'; 
 import "../CSS/Podcasts.css";
 
-import { db } from '../../firebase';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
-import { useTranslation } from 'react-i18next';
-
 function Podcasts() {
-  const [podModalData, setPodModalData] = useState({ isOpen: false, title: '', data: [] });
-
-  const [hebrewPodcasts, setHebrewPodcasts] = useState([]);
-  const [englishPodcasts, setEnglishPodcasts] = useState([]);
-  const [yiddishPodcasts, setYiddishPodcasts] = useState([]);
-
-  const [isVideoOpen, setIsVideoOpen] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState(null);
-
+  const navigate = useNavigate();
+  const [podcastsByLang, setPodcastsByLang] = useState({ hebrew: [], english: [], yiddish: [] });
+  const [modalData, setModalData] = useState({ isOpen: false, title: '', data: [] });
   const { t, i18n } = useTranslation();
+  const db = getFirestore();
 
   useEffect(() => {
+    // עדכון כיוון דף לפי שפה (RTL/LTR)
     document.documentElement.dir = i18n.language === 'he' ? 'rtl' : 'ltr';
   }, [i18n.language]);
 
   useEffect(() => {
-    const cached = localStorage.getItem('podcasts_page_cache');
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      setHebrewPodcasts(parsed.hebrew || []);
-      setEnglishPodcasts(parsed.english || []);
-      setYiddishPodcasts(parsed.yiddish || []);
-    }
-
-    const fetchLatestPodcasts = async () => {
+    const fetchPodcastsPage = async () => {
       try {
-        const vidsRef = collection(db, 'videos');
-        const q = query(vidsRef, orderBy('createdAt', 'desc'));
-        const snapshot = await getDocs(q);
+        // 1. משיכת כל הסרטונים כדי לחשב כמות פרקים ולזהות שפה של תיקייה
+        const vidsSnap = await getDocs(query(collection(db, 'videos'), orderBy('createdAt', 'desc')));
+        const allVideos = vidsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-        const hebrewMap = {};
-        const englishList = [];
-        const yiddishList = [];
+        // 2. משיכת כל תת-הקטגוריות (התיקיות)
+        const subCatsSnap = await getDocs(collection(db, 'subcategories'));
+        const allSubCats = subCatsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-        snapshot.forEach((doc) => {
-          const data = doc.data();
-          
-          // שינוי לוגיקה: שליפה דינמית לפי שפת הממשק
-          const category = i18n.language === 'en' ? (data.subCategoryEn || data.subCategoryHe) : data.subCategoryHe;
-          const host = i18n.language === 'en' ? (data.hostNameEn || data.hostNameHe) : data.hostNameHe;
-          
-          if (!category) return;
+        const map = { hebrew: [], english: [], yiddish: [] };
 
-          const fullTitle = host ? `${category} | ${host}` : category;
-          const dbLang = data.videoLanguage ? data.videoLanguage.trim().toLowerCase() : 'hebrew';
+        // 3. עיבוד התיקיות וחלוקה לפי שפה
+        allSubCats.forEach(cat => {
+          // סינון: רק תיקיות ששייכות לקטגוריית פודקאסטים
+          if (cat.mainCategoryHe !== 'פודקאסטים') return;
 
-          // שינוי לוגיקה: הגדרת תווית שפה לפי השפה המוגדרת ב-i18next
-          let currentLabel = i18n.language === 'en' ? 'Hebrew' : 'עברית';
-          let currentBadgeClass = 'lang-badge-hebrew';
+          // מציאת הסרטונים ששייכים לתיקייה הזו
+          const folderVideos = allVideos.filter(v => v.subCategoryHe === cat.nameHe);
+          const episodesCount = folderVideos.length;
 
-          if (dbLang === 'yiddish' || dbLang === 'אידיש' || dbLang === 'yi') {
-            currentLabel = i18n.language === 'en' ? 'Yiddish' : 'אידיש';
-            currentBadgeClass = 'lang-badge-yiddish';
-          } else if (dbLang === 'english' || dbLang === 'אנגלית' || dbLang === 'en') {
-            currentLabel = i18n.language === 'en' ? 'English' : 'אנגלית';
-            currentBadgeClass = 'lang-badge-english';
-          } else if (dbLang === 'hebrew' || dbLang === 'עברית' || dbLang === 'he') {
-            currentLabel = i18n.language === 'en' ? 'Hebrew' : 'עברית';
-            currentBadgeClass = 'lang-badge-hebrew';
-          } else {
-            currentLabel = data.videoLanguage;
-            currentBadgeClass = 'lang-badge-generic';
+          // אם התיקייה ריקה לגמרי, ניתן לבחור לא להציג אותה
+          if (episodesCount === 0) return;
+
+          // זיהוי שפה: עדיפות לשדה language בתיקייה, ואז לשפה של הסרטון הראשון בתוכה
+          const firstVid = folderVideos[0];
+          const dbLang = (cat.language || firstVid?.videoLanguage || 'hebrew').trim().toLowerCase();
+
+          let langKey = 'hebrew';
+          if (dbLang.includes('yi') || dbLang.includes('yiddish') || dbLang.includes('אידיש')) {
+            langKey = 'yiddish';
+          } else if (dbLang.includes('en') || dbLang.includes('english') || dbLang.includes('אנגלית')) {
+            langKey = 'english';
           }
 
-          const baseItem = {
-            id: doc.id,
-            img: data.thumbnailUrl || "",
-            link: `/watch/${doc.id}`,
-            videoUrl: data.videoUrl || '', 
-            fullTitle: fullTitle,
-            isDirectVideo: true, 
-            languageLabel: currentLabel, 
-            badgeClass: currentBadgeClass 
-          };
-
-          if (dbLang === 'hebrew' || dbLang === 'עברית' || dbLang === 'he') {
-            const existing = hebrewMap[category];
-            if (!existing || (data.createdAt?.toMillis?.() > existing.createdAt?.toMillis?.())) {
-              hebrewMap[category] = baseItem;
-            }
-          } else if (dbLang === 'yiddish' || dbLang === 'אידיש' || dbLang === 'yi') {
-            yiddishList.push(baseItem);
-          } else if (dbLang === 'english' || dbLang === 'אנגלית' || dbLang === 'en') {
-            englishList.push(baseItem);
-          }
+          // הכנת האובייקט בדיוק כפי שה-PodcastCard מצפה לו בעמוד הבית
+          map[langKey].push({
+            ...cat,
+            img: cat.thumbnailUrl || firstVid?.thumbnailUrl,
+            episodesCount: episodesCount
+          });
         });
 
-        const result = {
-          hebrew: Object.values(hebrewMap),
-          english: englishList,
-          yiddish: yiddishList,
-        };
-
-        setHebrewPodcasts(result.hebrew);
-        setEnglishPodcasts(result.english);
-        setYiddishPodcasts(result.yiddish);
-
-        localStorage.setItem('podcasts_page_cache', JSON.stringify(result));
+        setPodcastsByLang(map);
       } catch (err) {
-        console.error(err);
+        console.error("Error fetching podcasts content:", err);
       }
     };
 
-    fetchLatestPodcasts();
-  }, [i18n.language]);
+    fetchPodcastsPage();
+  }, [db]);
 
-  const openPodModal = (title, data) => {
-    setPodModalData({ isOpen: true, title, data });
+  const openModal = (title, data) => {
+    setModalData({ isOpen: true, title, data });
   };
 
-  const closePlayer = useCallback((e) => {
-    if (e) e.stopPropagation();
-    setIsVideoOpen(false);
-  }, []);
-
-  const handleCardClick = (e, item) => {
-    e.preventDefault();
-    e.stopPropagation(); 
-    if (item.videoUrl) {
-      setSelectedVideo(item.videoUrl);
-      setIsVideoOpen(true);
-    }
-  };
+  // יצירת רשימת הסקשנים להצגה (רק שפות שיש בהן תוכן)
+  const sections = [
+    { key: 'hebrew', title: t('podcasts_hebrew'), list: podcastsByLang.hebrew },
+    { key: 'yiddish', title: t('podcasts_yiddish'), list: podcastsByLang.yiddish },
+    { key: 'english', title: t('podcasts_english'), list: podcastsByLang.english }
+  ].filter(s => s.list.length > 0);
 
   return (
     <div className="podcasts-page-wrapper">
       <div className="podcasts-content-body">
-        {hebrewPodcasts.length > 0 && (
-          <section className="podcasts-row">
-            <div className="podcasts-row-header" onClick={() => openPodModal(t('podcasts_hebrew'), hebrewPodcasts)}>
-              <h2>{t('podcasts_hebrew')}</h2>
+        {sections.map((section) => (
+          <section key={section.key} className="podcasts-row">
+            {/* כותרת הסקשן - לחיצה פותחת מודל עם כל התיקיות באותה שפה */}
+            <div className="podcasts-row-header" onClick={() => openModal(section.title, section.list)}>
+              <h2 className="slider-title">{section.title}</h2>
+              <span className="show-all-link">{t('view_all')} &gt;</span>
             </div>
-            <Slider 
-              data={hebrewPodcasts} 
-              perView={5} 
-              gap={12} 
-              currentLang={i18n.language} 
-              renderItem={(item) => (
-                <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-                  <SpecialHorizontalCard item={item} />
-                </div>
-              )}
-            />
-          </section>
-        )}
 
-        {yiddishPodcasts.length > 0 && (
-          <section className="podcasts-row">
-            <div className="podcasts-row-header" onClick={() => openPodModal(t('podcasts_yiddish'), yiddishPodcasts)}>
-              <h2>{t('podcasts_yiddish')}</h2>
-            </div>
             <Slider 
-              data={yiddishPodcasts} 
-              perView={5} 
+              data={section.list} 
+              perView={8} // תצוגה של 8 תיקיות במקביל כמו ב-Home
               gap={12} 
-              currentLang={i18n.language} 
               renderItem={(item) => (
-                <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-                  <SpecialHorizontalCard item={item} />
+                <div onClick={() => navigate(`/podcast/${item.id}`)} style={{ cursor: 'pointer' }}>
+                  <PodcastCard item={item} />
                 </div>
-              )}
+              )} 
             />
           </section>
-        )}
-
-        {englishPodcasts.length > 0 && (
-          <section className="podcasts-row">
-            <div className="podcasts-row-header" onClick={() => openPodModal(t('podcasts_english'), englishPodcasts)}>
-              <h2>{t('podcasts_english')}</h2>
-            </div>
-            <Slider 
-              data={englishPodcasts} 
-              perView={5} 
-              gap={12} 
-              currentLang={i18n.language} 
-              renderItem={(item) => (
-                <div onClick={(e) => handleCardClick(e, item)} style={{ cursor: 'pointer' }}>
-                  <SpecialHorizontalCard item={item} />
-                </div>
-              )}
-            />
-          </section>
-        )}
+        ))}
       </div>
 
-      <AllContentModal
-        isOpen={podModalData.isOpen}
-        onClose={() => setPodModalData({ ...podModalData, isOpen: false })}
-        title={podModalData.title}
-        data={podModalData.data}
+      {/* מודל "הצג הכל" */}
+      <AllContentModal 
+        isOpen={modalData.isOpen} 
+        onClose={() => setModalData({ ...modalData, isOpen: false })} 
+        title={modalData.title} 
+        data={modalData.data} 
       />
-
-      {isVideoOpen && (
-        <div className="video-overlay" onClick={(e) => closePlayer(e)}>
-          <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="close-modal" onClick={(e) => closePlayer(e)}>✕</button>
-            <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
-              <VideoPlayer url={selectedVideo} />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

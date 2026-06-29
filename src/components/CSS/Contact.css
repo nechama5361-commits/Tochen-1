@@ -143,10 +143,10 @@
   flex-direction: row; 
 }
 
-.contact-page.ltr .social-title svg {
+/* .contact-page.ltr .social-title svg {
   margin-left: 0;
   margin-right: 8px; 
-}
+} */
 
 /* Form Elements */
 .topic-selector { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; }
@@ -190,14 +190,14 @@ input, textarea {
 .form-submit-btn:hover { background: #e0a800; }
 
 /* Social Section */
-.social-grid {
+/* .social-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin-top: 15px;
-}
+} */
 
-.social-btn {
+/* .social-btn {
   background: #333;
   border-radius: 12px;
   padding: 15px 5px;
@@ -210,9 +210,9 @@ input, textarea {
   cursor: pointer;
   border: 1px solid transparent;
   text-decoration: none;
-}
+} */
 
-.social-btn:hover { transform: translateY(-3px); background: #3d3d3d; }
+/* .social-btn:hover { transform: translateY(-3px); background: #3d3d3d; } */
 
 /* Responsive Queries */
 
@@ -231,8 +231,84 @@ input, textarea {
   .contact-page { padding: 90px 4% 30px 4%; } /* התאמת שולי העמוד */
   .contact-top h1 { font-size: 28px; }
   .input-group { flex-direction: column; gap: 0; }
-  .social-grid { grid-template-columns: 1fr; } /* שינוי לטור אחד בנייד צר כדי שהכפתורים לא יימחצו */
+  /* .social-grid { grid-template-columns: 1fr; } שינוי לטור אחד בנייד צר כדי שהכפתורים לא יימחצו */
   .stat-row { flex-direction: column; gap: 20px; text-align: center; }
   .card-number, .card-link-text { font-size: 18px; } /* הקטנת גופן כדי שלא יגלוש מהכרטיס */
   .info-card { padding: 20px; }
 }
+/* Contact Page Container */
+.contact-page { background-color: #222222; color: white; padding: 110px 5% 50px 5%; font-family: sans-serif; box-sizing: border-box; }
+.contact-page.rtl { direction: rtl; text-align: right; }
+.contact-page.ltr { direction: ltr; text-align: left; }
+
+/* ... שאר העיצובים שלך (Header, Cards, Form) נשארים ללא שינוי ... */
+
+/* ====== Social Section ====== */
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.social-card {
+  border-radius: 12px;
+  padding: 15px 5px;
+  height: 85px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: 0.2s ease;
+  cursor: pointer;
+}
+
+.social-card i { font-size: 24px; margin-bottom: 8px; }
+.social-card .label { font-size: 13px; font-weight: 700; }
+
+.social-card.instagram { background: rgba(255, 106, 184, 0.08); border-color: rgba(255, 106, 184, 0.18); }
+.social-card.instagram:hover { background: rgba(255, 106, 184, 0.18); }
+.social-card.instagram i, .social-card.instagram .label { color: #ff6ab8; }
+
+.social-card.telegram { background: rgba(78, 163, 255, 0.08); border-color: rgba(78, 163, 255, 0.18); }
+.social-card.telegram:hover { background: rgba(78, 163, 255, 0.18); }
+.social-card.telegram i, .social-card.telegram .label { color: #4ea3ff; }
+
+.social-card.whatsapp { background: rgba(29, 185, 84, 0.10); border-color: rgba(29, 185, 84, 0.18); }
+.social-card.whatsapp:hover { background: rgba(29, 185, 84, 0.20); }
+.social-card.whatsapp i, .social-card.whatsapp .label { color: #1db954; }
+
+.social-card.tiktok { background: rgba(207, 211, 214, 0.06); border-color: rgba(207, 211, 214, 0.16); }
+.social-card.tiktok:hover { background: rgba(207, 211, 214, 0.16); }
+.social-card.tiktok i, .social-card.tiktok .label { color: #cfd3d6; }
+
+.social-card.youtube { background: rgba(255, 76, 76, 0.10); border-color: rgba(255, 76, 76, 0.18); }
+.social-card.youtube:hover { background: rgba(255, 76, 76, 0.20); }
+.social-card.youtube i, .social-card.youtube .label { color: #ff4c4c; }
+
+.social-card.facebook { background: rgba(78, 143, 255, 0.08); border-color: rgba(78, 143, 255, 0.18); }
+.social-card.facebook:hover { background: rgba(78, 143, 255, 0.18); }
+.social-card.facebook i, .social-card.facebook .label { color: #4e8fff; }
+
+@media (max-width: 600px) {
+  .social-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.social-card {
+  border-radius: 12px;
+  padding: 10px; /* ריווח נקי */
+  height: 60px;  /* הקטנו את הגובה כי אין אייקון */
+  display: flex;
+  align-items: center;    /* יישור הטקסט לאמצע */
+  justify-content: center; /* יישור הטקסט לאמצע */
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: 0.2s ease;
+  cursor: pointer;
+}
+
+/* מסירים את ההגדרה של ה-i */
+/* .social-card i { ... } */
+
+.social-card .label { font-size: 15px; font-weight: 700; }

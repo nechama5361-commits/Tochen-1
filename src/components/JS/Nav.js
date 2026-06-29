@@ -6,7 +6,9 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../../firebase'; 
 import '../CSS/Navbar.css'; 
 
-import logoImg from '../../images/Logo.png'; 
+import logoImg from '../../images/Logo.png';
+import VideoPlayer from '../JS/VideoPlayer';
+
 
 const Nav = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -25,6 +27,7 @@ const Nav = () => {
   const [selectedVideo, setSelectedVideo] = useState(null);
   const searchRef = useRef(null);
   const auth = getAuth(); 
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchItemsForSearch = async () => {
@@ -84,6 +87,7 @@ const Nav = () => {
       console.error("Error signing out: ", error);
     }
   };
+  
 
   useEffect(() => {
     const handleScroll = () => {
@@ -122,7 +126,7 @@ const Nav = () => {
 
   return (
     <>
-      <nav className={`navbar ${isScrolled ? 'scrolled' : 'transparent'}`}>
+      <nav className="navbar">
         
         {/* ימין: לוגו */}
         <div className="nav-right">
@@ -135,8 +139,10 @@ const Nav = () => {
         <div className="nav-center">
           <ul className="nav-links">
             <li className="premium-nav-item"><Link to="/podcasts">{t('podcasts')}</Link></li>
+            <li className="premium-nav-item coming-soon"><Link to="">{t('plus')}</Link></li>
+  <li className="premium-nav-item coming-soon"><Link to="">{t('kids')}</Link></li>
             <li className="premium-nav-item"><Link to="/contact">{t('contact')}</Link></li>
-            <li className="premium-nav-item"><Link to="">{t('plus')}</Link></li>
+
 
           </ul>
         </div>
@@ -194,7 +200,7 @@ const Nav = () => {
           >
             {user ? (
               <button className="login-btn">
-                {t('greeting')}, {user.displayName || 'משתמש'}
+               {user.displayName || 'משתמש'}
               </button>
             ) : (
               <button className="login-btn" onClick={() => navigate('/')}>
@@ -238,7 +244,7 @@ const Nav = () => {
             onMouseEnter={() => setShowPhoneTooltip(true)}
             onMouseLeave={() => setShowPhoneTooltip(false)}
           >
-            <a href="tel:023131400" className="phone-icon-link">
+            <a href="tel:023766400" className="phone-icon-link">
               <button className="phone-custom-yellow-btn" aria-label={t('phone')}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
@@ -247,7 +253,7 @@ const Nav = () => {
             </a>
 
             {showPhoneTooltip && (
-              <div className="phone-number-tooltip animated-dropdown">02-3131400</div>
+              <div className="phone-number-tooltip animated-dropdown">02-3766400</div>
             )}
           </div>
 
@@ -255,7 +261,27 @@ const Nav = () => {
       </nav>
 
       {/* מודאל וידאו */}
-      {selectedVideo && (
+      {/* מודאל וידאו מעודכן */}
+{/* מודאל וידאו מעודכן */}
+{selectedVideo && (
+  <div className="video-modal-overlay animated-fade" onClick={() => setSelectedVideo(null)}>
+    <div className="video-modal-content animated-scale" onClick={(e) => e.stopPropagation()}>
+      
+      {/* תיקון: שינינו את הפונקציה ב-onClick ל-setSelectedVideo(null)
+         כדי שיסגור את המודאל בדיוק כמו שה-Overlay עושה.
+      */}
+      <button className="close-video-btn" onClick={() => setSelectedVideo(null)}>✕</button>
+      
+      <VideoPlayer 
+        url={selectedVideo.videoUrl} 
+        title={i18n.language === 'he' ? selectedVideo.titleHe || selectedVideo.titleEn : selectedVideo.titleEn || selectedVideo.titleHe} 
+        videoId={selectedVideo.id} 
+        onClose={() => setSelectedVideo(null)} 
+      />
+    </div>
+  </div>
+)}
+      {/* {selectedVideo && (
         <div className="video-modal-overlay animated-fade" onClick={() => setSelectedVideo(null)}>
           <div className="video-modal-content animated-scale" onClick={(e) => e.stopPropagation()}>
             <button className="video-modal-close-btn" onClick={() => setSelectedVideo(null)}>&times;</button>
@@ -273,7 +299,7 @@ const Nav = () => {
             </div>
           </div>
         </div>
-      )}
+      )} */}
     </>
   );
 };

@@ -5,6 +5,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 const resources = {
   he: {
     translation: {
+      "kids":"ילדים",
       "coming_soon":"עולה בקרוב",
       "built_by":"נבנה באמצעות",
       "home": "עמוד הבית",
@@ -15,11 +16,11 @@ const resources = {
       "greeting": "שלום",
       "login": "התחברות",
       "phone": "להאזנה טלפונית",
-      "hachef_title": "השף",
+      "hachef_title": "הוויכוח",
     
       "view_now": "לצפייה",
       "our_espides":"הפודקאסטים שלנו",
-      "new_episodes": "פרקים חדשים",
+      "new_episodes": "פרקי השבוע",
   "newsletter_join": "הצטרפו לניוזלטר שלנו",
   "email_label": "מייל",
   "subscribe_button": "הרשמה",
@@ -59,7 +60,7 @@ const resources = {
   "error_google_login": "שגיאה בתהליך ההתחברות עם גוגל.",
   "error_reset_email": "שגיאה בשליחת מייל שחזור",
   "back_to_home":"חזרה לדף הבית",
-  "hachef_des":"עם ישראל דודק | כיצד להפוך טעם לחוויה",
+  "hachef_des":"יודל הירש מארח את אלחנן ווסרמן",
   "contact_page": {
     "main_heading": "נשמח לשמוע מכם",
     "welcome_subtext": "יש לכם שאלה, הצעה או משוב? אנחנו כאן בשבילכם",
@@ -102,6 +103,7 @@ const resources = {
   },
   en: {
     translation: {
+      "kids":"kids",
       "coming_soon":"Coming soon",
       "built_by":"built by",
       "home": "Home",
@@ -112,7 +114,7 @@ const resources = {
       "greeting": "Hello",
       "login": "Login",
       "phone": "Listen by Phone",
-      "hachef_title": "The Chef",
+      "hachef_title": "Nadlan",
       "shmily_ungar_title": "The Shmily Ungar You Never Knew",
       "view_now": "Watch Now",
       "our_espides":"Our Espides",
@@ -156,7 +158,7 @@ const resources = {
   "error_google_login": "Error logging in with Google.",
   "error_reset_email": "Error sending reset email",
   "back_to_home":"Back to home",
-  "hachef_des":"Yisrael Dudek | How to turn a taste into an experience",
+  "hachef_des":"With Nathan Rosenblatt | The Secrets of the Haredi Realtor",
   
   "contact_page": {
     "main_heading": "We'd love to hear from you",

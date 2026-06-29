@@ -1,535 +1,437 @@
-// // import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-// // import Slider from "../JS/Slider";
-// // import { PodcastCard, VideoCard, SpecialHorizontalCard } from "./CardComponents"; 
-// // import AllContentModal from "../JS/AllContentModal";
-// // import VideoPlayer from './VideoPlayer'; 
-// // import "../CSS/home.css";
-// // import { getFirestore, collection, getDocs, query, orderBy } from 'firebase/firestore';
-// // import { getApp } from 'firebase/app';
-// // import { Link } from 'react-router-dom';
-// // import { useTranslation } from 'react-i18next';
-
-// // function Home() {
-// //   const [rawVideos, setRawVideos] = useState(() => {
-// //     const saved = localStorage.getItem('homepage_raw_videos_cache');
-// //     return saved ? JSON.parse(saved) : [];
-// //   });
-  
-// //   const db = getFirestore(getApp());
-// //   const { t, i18n } = useTranslation();
-// //   const currentLang = i18n.language; 
-  
-// //   const [modalOpen, setModalOpen] = useState(false);
-// //   const [modalTitle, setModalTitle] = useState('');
-// //   const modalDataRef = useRef([]);
-
-// //   // מדינות עבור חלונית הנגן הישיר בסליידר הראשון
-// //   const [isVideoOpen, setIsVideoOpen] = useState(false);
-// //   const [selectedVideo, setSelectedVideo] = useState(null);
-
-// //   // שליפה מהירה מה-Firebase ברקע
-// //   useEffect(() => {
-// //     const fetchBackgroundData = async () => {
-// //       try {
-// //         const vidsRef = collection(db, 'videos');
-// //         const q = query(vidsRef, orderBy('createdAt', 'desc'));
-// //         const querySnapshot = await getDocs(q);
-        
-// //         const videosList = [];
-// //         querySnapshot.forEach((doc) => {
-// //           videosList.push({ id: doc.id, ...doc.data() });
-// //         });
-
-// //         setRawVideos(videosList);
-// //         localStorage.setItem('homepage_raw_videos_cache', JSON.stringify(videosList));
-// //       } catch (error) {
-// //         console.error("Error fetching background data:", error);
-// //       }
-// //     };
-
-// //     fetchBackgroundData();
-// //   }, [db]);
-
-// //   // עיבוד המידע
-// //   const { dynamicPodcasts, dynamicDoku, specialContent } = useMemo(() => {
-// //     const uniqueEpisodesMap = {}; // סינון עבור סליידר 1: פרק אחרון מכל פודקאסט
-// //     const dokuList = [];
-// //     const specialMap = {}; // קיבוץ עבור סליידר 3: הפודקאסטים שלנו
-    
-// //     const fallbackCountMap = {};
-// //     rawVideos.forEach(v => {
-// //       if (v.subCategoryHe) {
-// //         fallbackCountMap[v.subCategoryHe] = (fallbackCountMap[v.subCategoryHe] || 0) + 1;
-// //       }
-// //     });
-
-// //     rawVideos.forEach((data) => {
-// //       const categoryHe = data.subCategoryHe;
-// //       const mainCategory = data.mainCategoryHe;
-
-// //       if (!categoryHe) return;
-
-// //       // סליידר 2: דוקו
-// //       if (mainCategory === 'דוקו' || data.isDoku) {
-// //         dokuList.push({
-// //           id: data.id,
-// //           videoTitleHe: data.titleHe || '',
-// //           videoTitleEn: data.titleEn || '',
-// //           img: data.thumbnailUrl,
-// //           duration: data.duration || '',
-// //           link: `/watch/${data.id}`
-// //         });
-// //       } else {
-        
-// //         // חישוב מספר פרקים כללי
-// //         let extractedNumber = null;
-// //         if (data.titleHe) {
-// //           const match = data.titleHe.match(/פרק\s+(\d+)/);
-// //           if (match && match[1]) {
-// //             extractedNumber = parseInt(match[1], 10);
-// //           }
-// //         }
-// //         const finalCount = data.episodesCount || data.episodeNumber || extractedNumber || fallbackCountMap[categoryHe] || 1;
-
-// //         // סליידר 1: פרקים חדשים - סינון כך שיוצג רק הפרק האחרון ביותר של כל פודקאסט
-// //         // מכיוון שהנתונים מגיעים ממוינים לפי createdAt מה-DB, הפעם הראשונה שניתקל בסדרה היא הפרק הכי חדש
-// //         if (!uniqueEpisodesMap[categoryHe]) {
-// //           uniqueEpisodesMap[categoryHe] = {
-// //             id: data.id,
-// //             podcastNameHe: categoryHe, 
-// //             hostNameHe: data.hostNameHe || '', 
-// //             img: data.thumbnailUrl,
-// //             videoUrl: data.videoUrl || '', // מאפשר פתיחה ישירה בנגן
-// //             link: `/watch/${data.id}`,
-// //             episodesCount: finalCount 
-// //           };
-// //         }
-
-// //         // סליידר 3: הפודקאסטים שלנו - קיבוץ לפתיחת עמוד הפודקאסט הכללי כמו מקודם
-// //         if (!specialMap[categoryHe]) {
-// //           const category = currentLang === 'en' ? data.subCategoryEn || data.subCategoryHe : data.subCategoryHe;
-// //           const host = currentLang === 'en' ? data.hostNameEn || data.hostNameHe : data.hostNameHe;
-// //           const fullTitle = host ? `${category} | ${host}` : category;
-
-// //           const dbLang = data.videoLanguage ? data.videoLanguage.trim().toLowerCase() : 'עברית';
-// //           const isYiddish = dbLang === 'אידיש' || dbLang === 'yiddish' || dbLang === 'yi';
-
-// //           specialMap[categoryHe] = {
-// //             id: data.id,
-// //             img: data.thumbnailUrl,
-// //             link: `/podcast/${encodeURIComponent(categoryHe.trim())}`, // מוביל לעמוד הפרקים המלא
-// //             fullTitle: fullTitle,
-// //             languageLabel: isYiddish ? 'אידיש' : 'עברית',
-// //             badgeClass: isYiddish ? 'lang-badge-yiddish' : 'lang-badge-hebrew'
-// //           };
-// //         }
-// //       }
-// //     });
-
-// //     return {
-// //       dynamicPodcasts: Object.values(uniqueEpisodesMap), // רק הפרק האחרון של כל סדרה
-// //       dynamicDoku: dokuList,
-// //       specialContent: Object.values(specialMap) // סדרות שלמות המובילות לעמוד פודקאסט
-// //     };
-// //   }, [rawVideos, currentLang]);
-
-// //   const openModal = (title, data) => {
-// //     modalDataRef.current = data;
-// //     setModalTitle(title);
-// //     setModalOpen(true);
-// //   };
-
-// //   // פונקציות שליטה בנגן הוידאו והגנה מפני בעבוע
-// //   const closePlayer = useCallback((e) => {
-// //     if (e) e.stopPropagation();
-// //     setIsVideoOpen(false);
-// //   }, []);
-
-// //   const handlePodcastCardClick = (e, item) => {
-// //     e.preventDefault();
-// //     e.stopPropagation(); 
-// //     if (item.videoUrl) {
-// //       setSelectedVideo(item.videoUrl);
-// //       setIsVideoOpen(true);
-// //     }
-// //   };
-
-// //   return (
-// //     <div className="home-wrapper">
-// //       {/* HERO SECTION */}
-// //       <div className="hero">
-// //         <div className="video-background"></div>
-// //         <div className="hero-overlay"></div>
-// //         <div className="hero-content">
-// //           <div className="hero-content-inner">
-// //             <h1>{t('stock_market_title')}</h1>
-// //             <p>{t('shmily_ungar_title')}</p>
-// //             <div className="hero-buttons">
-// //               <Link to={`/podcast/${encodeURIComponent('הבורסה')}`} className="hero-button-grow">
-// //                {t('view_now')}
-// //               </Link>
-// //             </div>
-// //           </div>
-// //         </div>
-// //       </div>
-
-// //       <div className="main-content-area">
-// //         {/* סליידר 1 - פרקים חדשים (מציג פרק אחרון מכל סדרה, פותח נגן ישיר בחלונית) */}
-// //         {dynamicPodcasts.length > 0 && (
-// //           <section className="slider-section">
-// //             <div className="slider-header-wrapper" onClick={() => openModal("פודקאסטים", dynamicPodcasts)}>
-// //               <h2 className="slider-title">{t('new_episodes')}</h2>
-// //               <span className="show-all-link">{t('view_all')} &gt;</span>
-// //             </div>
-// //             <Slider
-// //               data={dynamicPodcasts}
-// //               perView={5}
-// //               gap={12}
-// //               renderItem={(item) => (
-// //                 <div onClick={(e) => handlePodcastCardClick(e, item)} style={{ cursor: 'pointer' }}>
-// //                   <PodcastCard item={item} />
-// //                 </div>
-// //               )}
-// //             />
-// //           </section>
-// //         )}
-
-// //         {/* סליידר 2 - דוקו חדש */}
-// //         {dynamicDoku.length > 0 && (
-// //           <section className="slider-section">
-// //             <div className="slider-header-wrapper" onClick={() => openModal("דוקו חדש", dynamicDoku)}>
-// //               <h2 className="slider-title">דוקו חדש</h2>
-// //               <span className="show-all-link">הצג הכל &gt;</span>
-// //             </div>
-// //             <Slider 
-// //               data={dynamicDoku} 
-// //               perView={4} 
-// //               gap={12} 
-// //               renderItem={(item) => <VideoCard item={item} />}
-// //             />
-// //           </section>
-// //         )}
-
-// //         {/* סליידר 3 - הפודקאסטים שלנו (מפנה כרגיל לעמוד הפודקאסט המלא) */}
-// //         {specialContent.length > 0 && (
-// //           <section className="slider-section">
-// //             <div className="slider-header-wrapper" onClick={() => openModal("תכנים נבחרים", specialContent)}>
-// //               <h2 className="slider-title">{t('our_espides')}</h2>
-// //               <span className="show-all-link">הצג הכל &gt;</span>
-// //             </div>
-// //             <Slider 
-// //               data={specialContent} 
-// //               perView={5} 
-// //               gap={12} 
-// //               renderItem={(item) => <SpecialHorizontalCard item={item} />}
-// //             />
-// //           </section>
-// //         )}
-// //       </div>
-
-// //       <AllContentModal 
-// //         isOpen={modalOpen} 
-// //         onClose={() => setModalOpen(false)}
-// //         title={modalTitle}
-// //         data={modalDataRef.current}
-// //       />
-
-// //       {/* חלונית הנגן - נפתח אך ורק עבור לחיצות מסליידר 1 */}
-// //       {isVideoOpen && (
-// //         <div className="video-overlay" onClick={(e) => closePlayer(e)}>
-// //           <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-// //             <button className="close-modal" onClick={(e) => closePlayer(e)}>✕</button>
-// //             <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
-// //               <VideoPlayer url={selectedVideo} />
-// //             </div>
-// //           </div>
-// //         </div>
-// //       )}
-// //     </div>
-// //   );
-// // }
-
-// // export default Home;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+// import React, { useState, useEffect, useRef } from 'react';
+// import { getFirestore, collection, query, orderBy, getDocs, doc, getDoc, where, limit } from 'firebase/firestore';
+// // import { getFirestore, collection, query, orderBy, getDocs, doc, getDoc } from 'firebase/firestore';
+// import { useAuth } from "../JS/AuthProvider";
 // import Slider from "../JS/Slider";
-// import { PodcastCard, VideoCard, SpecialHorizontalCard } from "./CardComponents"; 
+// import { PodcastCard, VideoCard, SpecialHorizontalCard } from "./CardComponents";
 // import AllContentModal from "../JS/AllContentModal";
-// import VideoPlayer from './VideoPlayer'; 
 // import "../CSS/home.css";
-// import { getFirestore, collection, getDocs, query, orderBy } from 'firebase/firestore';
-// import { getApp } from 'firebase/app';
-// import { Link, useNavigate } from 'react-router-dom';
+// import VideoPlayer from '../JS/VideoPlayer';
 // import { useTranslation } from 'react-i18next';
+// import { Link } from 'react-router-dom'; // וודא שזה מיובא למעלה
 
 // function Home() {
-//   const [rawVideos, setRawVideos] = useState(() => {
-//     const saved = localStorage.getItem('homepage_raw_videos_cache');
-//     return saved ? JSON.parse(saved) : [];
-//   });
-  
-//   const db = getFirestore(getApp());
-//   const { t, i18n } = useTranslation();
-//   const currentLang = i18n.language; 
-//   const navigate = useNavigate();
+//   const [sliders, setSliders] = useState(() => JSON.parse(localStorage.getItem('home_sliders_cache')) || []);
+//   const [rawVideos, setRawVideos] = useState(() => JSON.parse(localStorage.getItem('home_videos_cache')) || []);
+//   const [subCategories, setSubCategories] = useState(() => JSON.parse(localStorage.getItem('home_subcats_cache')) || []);
+//   const [recentlyViewed, setRecentlyViewed] = useState([]);
   
 //   const [modalOpen, setModalOpen] = useState(false);
 //   const [modalTitle, setModalTitle] = useState('');
 //   const modalDataRef = useRef([]);
-
+//   const { t, i18n } = useTranslation();
+//   const currentLang = i18n.language;
+//   const { user } = useAuth();
+//   const db = getFirestore();
+//   // הוסף למעלה ליד שאר ה-useState
+// const [videoModalOpen, setVideoModalOpen] = useState(false);
+// const [selectedVideo, setSelectedVideo] = useState(null);
+// const [selectedVideoId, setSelectedVideoId] = useState(null);
 //   const [isVideoOpen, setIsVideoOpen] = useState(false);
-//   const [selectedVideo, setSelectedVideo] = useState(null);
+//   const [featuredVideo, setFeaturedVideo] = useState(null);
+//   // הוסף useRef חדש למעלה בתוך הקומפוננטה
+// const isInitialized = useRef(false);
+// const videoRef = useRef(null);
 
-//   useEffect(() => {
-//     const fetchBackgroundData = async () => {
-//       try {
-//         const vidsRef = collection(db, 'videos');
-//         const q = query(vidsRef, orderBy('createdAt', 'desc'));
-//         const querySnapshot = await getDocs(q);
+// const handleCanPlay = () => {
+//   if (videoRef.current && !isInitialized.current) {
+//     videoRef.current.currentTime = 30;
+//     isInitialized.current = true; // מבטיח שזה יקרה רק פעם אחת
+//   }
+// };
+// //   const videoRef = useRef(null);
+
+// // // פונקציה שנקראת ברגע שהווידאו מסיים להיטען
+// // const handleMetadataLoaded = () => {
+// //   if (videoRef.current) {
+// //     videoRef.current.currentTime = 30; // כאן אתה קובע את השנייה
+// //   }
+// // };
+
+// // פונקציית עזר לפתיחת הווידאו
+// const handleVideoClick = (video) => {
+//   setSelectedVideo(video);
+//   setVideoModalOpen(true);
+// };
+
+// //   useEffect(() => {
+// //     window.scrollTo(0, 0);
+// //     // בתוך ה-useEffect
+// // const fetchAllData = async () => {
+// //   try {
+// //     // 1. שאילתה נפרדת לסרטון ה-Featured (רק מה שצריך)
+// //     const featuredQuery = query(collection(db, 'videos'), where('isFeatured', '==', true), limit(1));
+// //     const featuredSnap = await getDocs(featuredQuery);
+    
+// //     // 2. שאילתה לשאר הסרטונים (בלי הסינון)
+// //     const vidsSnap = await getDocs(collection(db, 'videos'));
+// //     const subCatsSnap = await getDocs(collection(db, 'subcategories'));
+// //     const slidersSnap = await getDocs(query(collection(db, 'home_sliders'), orderBy('sortOrder', 'asc')));
+
+// //     // עיבוד הנתונים
+// //     const videos = vidsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    
+// //     // שליפת הנתון מהשאילתה הממוקדת
+// //     if (!featuredSnap.empty) {
+// //         setFeaturedVideo({ id: featuredSnap.docs[0].id, ...featuredSnap.docs[0].data() });
+// //     }
+
+// //     // ... המשך שמירה ל-localStorage ו-setStates כפי שעשית
+// //   } catch (e) { 
+// //     console.error("Error fetching data", e); 
+// //   }
+// // };
+
+// // //     const fetchAllData = async () => {
+// // //       try {
+// // //         const [vidsSnap, subCatsSnap, slidersSnap] = await Promise.all([
+// // //           getDocs(collection(db, 'videos')),
+// // //           getDocs(collection(db, 'subcategories')),
+// // //           getDocs(query(collection(db, 'home_sliders'), orderBy('sortOrder', 'asc')))
+// // //         ]);
+
+// // //         const videos = vidsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+// // //         const subCats = subCatsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+// // //         const slidersData = slidersSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => s.isVisible);
         
-//         const videosList = [];
-//         querySnapshot.forEach((doc) => {
-//           videosList.push({ id: doc.id, ...doc.data() });
-//         });
 
-//         setRawVideos(videosList);
-//         localStorage.setItem('homepage_raw_videos_cache', JSON.stringify(videosList));
-//       } catch (error) {
-//         console.error("Error fetching background data:", error);
+// // //         localStorage.setItem('home_videos_cache', JSON.stringify(videos));
+// // //         localStorage.setItem('home_subcats_cache', JSON.stringify(subCats));
+// // //         localStorage.setItem('home_sliders_cache', JSON.stringify(slidersData));
+
+// // //         setRawVideos(videos);
+// // //         setSubCategories(subCats);
+// // //         setSliders(slidersData);
+// // //         // אחרי setRawVideos(videos);
+// // // const featured = videos.find(v => v.isFeatured === true);
+// // // setFeaturedVideo(featured);
+// // //       } catch (e) { console.error("Error fetching data", e); }
+// // //     };
+// //     fetchAllData();
+// //   }, [db]);
+// useEffect(() => {
+//     window.scrollTo(0, 0);
+
+//     const fetchAllData = async () => {
+//       try {
+//         const [vidsSnap, subCatsSnap, slidersSnap] = await Promise.all([
+//           getDocs(collection(db, 'videos')),
+//           getDocs(collection(db, 'subcategories')),
+//           getDocs(query(collection(db, 'home_sliders'), orderBy('sortOrder', 'asc')))
+//         ]);
+
+//         const videos = vidsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+//         const subCats = subCatsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+//         // סינון סליידרים גלויים בלבד
+//         const slidersData = slidersSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => s.isVisible !== false);
+
+//         // עדכון כל הסטייטים
+//         setRawVideos(videos);
+//         setSubCategories(subCats);
+//         setSliders(slidersData);
+
+//         // עדכון ה-Featured בנפרד
+//         const featured = videos.find(v => v.isFeatured === true);
+//         if (featured) setFeaturedVideo(featured);
+
+//         // שמירה ל-Cache
+//         localStorage.setItem('home_videos_cache', JSON.stringify(videos));
+//         localStorage.setItem('home_subcats_cache', JSON.stringify(subCats));
+//         localStorage.setItem('home_sliders_cache', JSON.stringify(slidersData));
+
+//         console.log("Data fetched successfully. Sliders count:", slidersData.length);
+//       } catch (e) { 
+//         console.error("Error fetching data from Firebase:", e); 
 //       }
 //     };
 
-//     fetchBackgroundData();
+//     fetchAllData();
 //   }, [db]);
 
-//   const { dynamicPodcasts, dynamicDoku, specialContent } = useMemo(() => {
-//     const uniqueEpisodesMap = {}; 
-//     const dokuList = [];
-//     const specialMap = {}; 
-    
-//     const fallbackCountMap = {};
-//     rawVideos.forEach(v => {
-//       if (v.subCategoryHe) {
-//         fallbackCountMap[v.subCategoryHe] = (fallbackCountMap[v.subCategoryHe] || 0) + 1;
-//       }
-//     });
-
-//     rawVideos.forEach((data) => {
-//       const categoryHe = data.subCategoryHe;
-//       const mainCategory = data.mainCategoryHe;
-
-//       if (!categoryHe) return;
-
-//       if (mainCategory === 'דוקו' || data.isDoku) {
-//         dokuList.push({
-//           id: data.id,
-//           videoTitleHe: data.titleHe || '',
-//           videoTitleEn: data.titleEn || '',
-//           img: data.thumbnailUrl,
-//           duration: data.duration || '',
-//           link: `/watch/${data.id}`
-//         });
-//       } else {
-//         let extractedNumber = null;
-//         if (data.titleHe) {
-//           const match = data.titleHe.match(/פרק\s+(\d+)/);
-//           if (match && match[1]) {
-//             extractedNumber = parseInt(match[1], 10);
-//           }
-//         }
-//         const finalCount = data.episodesCount || data.episodeNumber || extractedNumber || fallbackCountMap[categoryHe] || 1;
-
-//         if (!uniqueEpisodesMap[categoryHe]) {
-//           uniqueEpisodesMap[categoryHe] = {
-//             id: data.id,
-//             podcastNameHe: categoryHe, 
-//             hostNameHe: data.hostNameHe || '', 
-//             guestNameHe: data.guestNameHe || '',
-//             img: data.thumbnailUrl,
-//             videoUrl: data.videoUrl || '', 
-//             link: `/watch/${data.id}`,
-//             episodesCount: finalCount 
-//           };
-//         }
-
-//         if (!specialMap[categoryHe]) {
-//           const category = currentLang === 'en' ? data.subCategoryEn || data.subCategoryHe : data.subCategoryHe;
-//           const host = currentLang === 'en' ? data.guestNameHe || data.guestNameHe : data.guestNameHe;
-//           const fullTitle = host ? `${category} | ${host}` : category;
-
-//           const dbLang = data.videoLanguage ? data.videoLanguage.trim().toLowerCase() : 'עברית';
-//           const isYiddish = dbLang === 'אידיש' || dbLang === 'yiddish' || dbLang === 'yi';
-
-//           specialMap[categoryHe] = {
-//             id: data.id,
-//             img: data.thumbnailUrl,
-//             link: `/podcast/${encodeURIComponent(categoryHe.trim())}`, 
-//             fullTitle: fullTitle,
-//             languageLabel: isYiddish ? 'אידיש' : 'עברית',
-//             badgeClass: isYiddish ? 'lang-badge-yiddish' : 'lang-badge-hebrew'
-//           };
+//   useEffect(() => {
+//     if (!user) return;
+//     const fetchRecent = async () => {
+//       const profileId = localStorage.getItem('activeProfileId');
+//       if (profileId) {
+//         const snap = await getDoc(doc(db, `users/${user.uid}/profiles/${profileId}`));
+//         if (snap.exists()) {
+//           const ids = snap.data().recentlyViewed || [];
+//           const watched = ids.map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+//           setRecentlyViewed(watched);
 //         }
 //       }
-//     });
-
-//     return {
-//       dynamicPodcasts: Object.values(uniqueEpisodesMap), 
-//       dynamicDoku: dokuList,
-//       specialContent: Object.values(specialMap) 
 //     };
-//   }, [rawVideos, currentLang]);
+//     fetchRecent();
+//   }, [user, db, rawVideos]);
 
 //   const openModal = (title, data) => {
 //     modalDataRef.current = data;
 //     setModalTitle(title);
 //     setModalOpen(true);
 //   };
-
-//   const closePlayer = useCallback((e) => {
-//     if (e) e.stopPropagation();
-//     setIsVideoOpen(false);
-//   }, []);
-
-//   const handlePodcastCardClick = (e, item) => {
+//   const handleVideoCardClick = (e, item) => {
 //     e.preventDefault();
 //     e.stopPropagation(); 
 //     if (item.videoUrl) {
+//       setSelectedVideoId(item.id); // 👈 כאן מוסיפים
 //       setSelectedVideo(item.videoUrl);
 //       setIsVideoOpen(true);
 //     }
 //   };
-  
 
+//   // const renderSlider = (slider) => {
+//   //   let data = [];
+//   //   let content;
+//   //   let itemsPerView;
+
+//   //   switch (slider.type) {
+//   //     case 'episodes_of_week':
+//   // itemsPerView = 6;
+//   // data = (slider.config?.pinnedVideoIds || []).map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+//   // content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+//   //   <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+//   //     {/* כאן העברנו את האייטם כפי שהוא, עם השדות הרלוונטיים */}
+//   //     <SpecialHorizontalCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+//   //   </div>
+//   // )} />;
+//   // break;
+
+//   //     case 'continue_watching':
+//   //       itemsPerView = 6;
+//   //       data = recentlyViewed;
+//   //       content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+//   //         <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+//   //           <VideoCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+//   //         </div>
+//   //       )} />;
+//   //       break;
+
+//   //     case 'custom':
+//   //       itemsPerView = 8;
+//   //       data = (slider.config?.videoIds || []).map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+//   //       content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+//   //         <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+//   //           <VideoCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+//   //         </div>
+//   //       )} />;
+//   //       break;
+
+//   //     case 'subcategory_folders':
+//   //       itemsPerView = 8;
+//   //       const ids = slider.config?.subcategoryIds || [];
+//   //       data = ids.length > 0 ? subCategories.filter(cat => ids.includes(cat.id)) : subCategories;
+//   //       content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+         
+//   //         <a href={`/podcast/${item.id}`} style={{ textDecoration: 'none' }}>
+//   //         {/* // <a href={`/podcast/${encodeURIComponent(item.nameHe)}`} style={{ textDecoration: 'none' }}> */}
+//   //           <PodcastCard item={{ ...item, img: item.thumbnailUrl, episodesCount: rawVideos.filter(v => v.subCategoryHe === item.nameHe).length }} />
+//   //         </a>
+//   //       )} />;
+//   //       break;
+      
+//   //     default: return null;
+//   //   }
+
+//   //   return data.length > 0 ? (
+//   //     <section className="slider-section">
+//   //       <div className="slider-header-wrapper" onClick={() => openModal(slider.nameHe, data)}>
+//   //         <h2 className="slider-title">{slider.nameHe}</h2>
+//   //         <span className="show-all-link">הצג הכל &gt;</span>
+//   //       </div>
+//   //       {content}
+//   //     </section>
+//   //   ) : null;
+//   // };
+//   const renderSlider = (slider) => {
+//     let data = [];
+//     let content = null;
+//     let itemsPerView = 6;
+
+//     console.log("Rendering slider:", slider.nameHe, "Type:", slider.type);
+
+//     switch (slider.type) {
+//       case 'episodes_of_week':
+//         itemsPerView = 6;
+//         data = (slider.config?.pinnedVideoIds || []).map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+//         content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+//           <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+//             <SpecialHorizontalCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+//           </div>
+//         )} />;
+//         break;
+
+//       case 'continue_watching':
+//         itemsPerView = 6;
+//         data = recentlyViewed;
+//         content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+//           <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+//             <VideoCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+//           </div>
+//         )} />;
+//         break;
+
+//       case 'custom':
+//         itemsPerView = 8;
+//         data = (slider.config?.videoIds || []).map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+//         content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+//           <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+//             <VideoCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+//           </div>
+//         )} />;
+//         break;
+
+//       case 'subcategory_folders':
+//         itemsPerView = 8;
+//         const ids = slider.config?.subcategoryIds || [];
+//         data = ids.length > 0 ? subCategories.filter(cat => ids.includes(cat.id)) : subCategories;
+//         content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+//           <a href={`/podcast/${item.id}`} style={{ textDecoration: 'none' }}>
+//             <PodcastCard item={{ ...item, img: item.thumbnailUrl, episodesCount: rawVideos.filter(v => v.subCategoryHe === item.nameHe).length }} />
+//           </a>
+//         )} />;
+//         break;
+      
+//       default:
+//         // כאן אנחנו מטפלים בסליידרים חדשים
+//         itemsPerView = 6;
+//         const idsDefault = slider.config?.videoIds || slider.config?.pinnedVideoIds || [];
+//         data = idsDefault.map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+//         content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+//           <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+//             <SpecialHorizontalCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+//           </div>
+//         )} />;
+//         break;
+//     }
+
+//     if (!data || data.length === 0) {
+//         console.log("No data for slider:", slider.nameHe);
+//         return null;
+//     }
+
+//     return (
+//       <section className="slider-section">
+//         <div className="slider-header-wrapper" onClick={() => openModal(slider.nameHe, data)}>
+//           <h2 className="slider-title">{slider.nameHe}</h2>
+//           <span className="show-all-link">הצג הכל &gt;</span>
+//         </div>
+//         {content}
+//       </section>
+//     );
+//   };
+  
 //   return (
 //     <div className="home-wrapper">
-//       <div className="hero">
-//         <video 
-//     autoPlay 
-//     muted 
-//     loop 
-//     playsInline 
-//     style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover' }}
-// >
-//     {/* הוספת #t=30 לכתובת ה-URL */}
-//     <source src="https://vz-a6794448-29d.b-cdn.net/f071201e-d1a9-466a-ad38-3cccbea1632e/playlist.m3u8#t=55" type="application/x-mpegURL" />
-// </video>
-//         <div className="hero-overlay"></div>
-//         <div className="hero-content">
-//           <div className="hero-content-inner">
+//       <section className="hero-section">
+//         {featuredVideo ? (
+//           <video 
+//   ref={videoRef} // וודא שחיברת את ה-ref
+//   className="hero-video"
+//   src={featuredVideo.videoUrl} 
+//   autoPlay 
+//   muted 
+//   loop 
+//   playsInline
+//   onCanPlay={handleCanPlay} // החלפה ל-onCanPlay
+// />
+          
+//     // <video 
+//     //   className="hero-video"
+//     //   src={featuredVideo.videoUrl} 
+//     //   autoPlay muted loop playsInline
+//     //   onLoadedMetadata={handleMetadataLoaded} // כאן אנחנו תופסים את רגע הטעינה
+//     // />
+//   ) : (
+//     // תמונה או וידאו ברירת מחדל אם אין סרטון Featured
+//     <div className="hero-placeholder" />
+//   )}
+//         {/* <video 
+//           className="hero-video"
+//           src="https://vz-a6794448-29d.b-cdn.net/16d6be8d-ef05-4b4d-a5bf-ea82ac9028bc/playlist.m3u8#t=20"
+//           autoPlay muted loop playsInline
+//         /> */}
+//         <div className="hero-overlay">
+//           <div className="hero-content">
+//             <div className="hero-content-inner">
 //             <h1>{t('hachef_title')}</h1>
-//             <p>{t('hachef_des')}</p>
+//             <p className='p'>{t('hachef_des')}</p>
 //             <div className="hero-buttons">
-//               <Link to={`/podcast/${encodeURIComponent('השף')}`} className="hero-button-grow">
-//                {t('view_now')}
-//               </Link>
-//             </div>
+//              <button 
+//   className="hero-button-grow" 
+//   style={{ cursor: 'pointer' }} 
+//   onClick={() => handleVideoClick({ 
+//     id: '77c1e38b-bd46-4707-a633-5e555877f49f', 
+//     videoUrl: featuredVideo.videoUrl, // ✅ תשתמש במשתנה! ,
+//     titleHe: 'הוויכוח'
+//   })}
+// >
+//   {t('view_now')}
+// </button>
+//            </div>
+//           </div>
+//             {/* תוכן ה-Hero כאן */}
 //           </div>
 //         </div>
-//       </div>
+//       </section>
 
 //       <div className="main-content-area">
-//         {dynamicPodcasts.length > 0 && (
-//           <section className="slider-section">
-//             <div className="slider-header-wrapper" onClick={() => openModal("פודקאסטים", dynamicPodcasts)}>
-//               <h2 className="slider-title">{t('new_episodes')}</h2>
-//               <span className="show-all-link">{t('view_all')} &gt;</span>
-//             </div>
-//             <Slider
-//               data={dynamicPodcasts}
-//               perView={5}
-//               gap={12}
-//               renderItem={(item) => (
-//                 <div onClick={(e) => handlePodcastCardClick(e, item)} style={{ cursor: 'pointer' }}>
-//                   <PodcastCard item={item} />
-//                 </div>
-//               )}
-//             />
-//           </section>
-//         )}
-
-//         {dynamicDoku.length > 0 && (
-//           <section className="slider-section">
-//             <div className="slider-header-wrapper" onClick={() => openModal("דוקו חדש", dynamicDoku)}>
-//               <h2 className="slider-title">דוקו חדש</h2>
-//               <span className="show-all-link">הצג הכל &gt;</span>
-//             </div>
-//             <Slider 
-//               data={dynamicDoku} 
-//               perView={4} 
-//               gap={12} 
-//               renderItem={(item) => <VideoCard item={item} />}
-//             />
-//           </section>
-//         )}
-
-//         {specialContent.length > 0 && (
-//           <section className="slider-section">
-//             <div className="slider-header-wrapper" onClick={() => openModal("תכנים נבחרים", specialContent)}>
-//               <h2 className="slider-title">{t('our_espides')}</h2>
-//               <span className="show-all-link">הצג הכל &gt;</span>
-//             </div>
-//             <Slider 
-//               data={specialContent} 
-//               perView={5} 
-//               gap={12} 
-//               renderItem={(item) => (
-//                 <div onClick={() => navigate(item.link)} style={{ cursor: 'pointer' }}>
-//                     <SpecialHorizontalCard item={item} />
-//                 </div>
-//               )}
-//             />
-//           </section>
-//         )}
-//         {/* {dynamicDoku.length > 0 && (
-//           <section className="slider-section">
-//             <div className="slider-header-wrapper" onClick={() => openModal("דוקו חדש", dynamicDoku)}>
-//               <h2 className="slider-title">{t('coming_soon')}</h2>
-//               <span className="show-all-link">הצג הכל &gt;</span>
-//             </div>
-//             <Slider 
-//               data={dynamicDoku} 
-//               perView={4} 
-//               gap={12} 
-//               renderItem={(item) => <VideoCard item={item} />}
-//             />
-//           </section>
-//         )} */}
+//         {sliders.map(s => <div key={s.id}>{renderSlider(s)}</div>)}
 //       </div>
 
+//       {/* מודל להצגת כל הפריטים */}
 //       <AllContentModal 
 //         isOpen={modalOpen} 
-//         onClose={() => setModalOpen(false)}
-//         title={modalTitle}
-//         data={modalDataRef.current}
+//         onClose={() => setModalOpen(false)} 
+//         title={modalTitle} 
+//         data={modalDataRef.current} 
 //       />
 
-//       {isVideoOpen && (
-//         <div className="video-overlay" onClick={(e) => closePlayer(e)}>
-//           <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-//             <button className="close-modal" onClick={(e) => closePlayer(e)}>✕</button>
-//             <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
-//               <VideoPlayer url={selectedVideo} />
-//             </div>
-//           </div>
-//         </div>
-//       )}
+//      {/* מודל להצגת וידאו בודד */}
+//      {/* מודל להצגת וידאו בודד */}
+// {videoModalOpen && selectedVideo && (
+//   <div className="video-player-modal-container">
+//     <div className="video-player-wrapper">
+//       <button className="close-video-btn" onClick={() => setVideoModalOpen(false)}>✕</button>
+//       <VideoPlayer 
+//         url={selectedVideo.videoUrl} 
+//         title={selectedVideo.titleHe}
+//         videoId={selectedVideo.id}
+//         onClose={() => setVideoModalOpen(false)} 
+//       />
+//     </div>
+//   </div>
+// )}
+      
 //     </div>
 //   );
+
+//   // return (
+//   //   <div className="home-wrapper">
+//   //     <section className="hero-section">
+//   //       <video 
+//   //         className="hero-video"
+//   //         src="https://vz-a6794448-29d.b-cdn.net/77c1e38b-bd46-4707-a633-5e555877f49f/playlist.m3u8#t=55"
+//   //         autoPlay muted loop playsInline
+//   //       />
+//   //       <div className="hero-overlay">
+//   //         <div className="hero-content">
+//   //           {/* <h1>עתיקות</h1>
+//   //           <p>תיאור קצר ומזמין על הסרטון המוצג כאן</p>
+//   //           <button className="hero-button">צפה עכשיו</button> */}
+//   //         </div>
+//   //       </div>
+//   //     </section>
+
+//   //     <div className="main-content-area">
+//   //       {sliders.map(s => <div key={s.id}>{renderSlider(s)}</div>)}
+//   //     </div>
+
+//   //     <AllContentModal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={modalTitle} data={modalDataRef.current} />
+//   //   </div>
+//   // );
 // }
 
 // export default Home;
@@ -539,144 +441,96 @@
 
 
 
-
-
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { getFirestore, collection, query, orderBy, getDocs, doc, getDoc, where, limit } from 'firebase/firestore';
+import { useAuth } from "../JS/AuthProvider";
 import Slider from "../JS/Slider";
-import { PodcastCard, VideoCard, SpecialHorizontalCard } from "./CardComponents"; 
+import { PodcastCard, VideoCard, SpecialHorizontalCard, RecentVideoCard} from "./CardComponents";
 import AllContentModal from "../JS/AllContentModal";
-import VideoPlayer from './VideoPlayer'; 
 import "../CSS/home.css";
-import { getFirestore, collection, getDocs, query, orderBy } from 'firebase/firestore';
-import { getApp } from 'firebase/app';
-import { Link, useNavigate } from 'react-router-dom';
+import VideoPlayer from '../JS/VideoPlayer';
 import { useTranslation } from 'react-i18next';
-
+import { Link } from 'react-router-dom';
 
 function Home() {
-  const [rawVideos, setRawVideos] = useState(() => {
-    const saved = localStorage.getItem('homepage_raw_videos_cache');
-    return saved ? JSON.parse(saved) : [];
-  });
-  
-  const db = getFirestore(getApp());
-  const { t, i18n } = useTranslation();
-  const currentLang = i18n.language; 
-  const navigate = useNavigate();
+  const [sliders, setSliders] = useState(() => JSON.parse(localStorage.getItem('home_sliders_cache')) || []);
+  const [rawVideos, setRawVideos] = useState(() => JSON.parse(localStorage.getItem('home_videos_cache')) || []);
+  const [subCategories, setSubCategories] = useState(() => JSON.parse(localStorage.getItem('home_subcats_cache')) || []);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
   
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
   const modalDataRef = useRef([]);
-
-  const [isVideoOpen, setIsVideoOpen] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState(null);
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const db = getFirestore();
   
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [selectedVideo, setSelectedVideo] = useState(null);
+  const [selectedVideoId, setSelectedVideoId] = useState(null);
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
+  const [featuredVideo, setFeaturedVideo] = useState(null);
+  
+  const isInitialized = useRef(false);
+  const videoRef = useRef(null);
+
+  const handleCanPlay = () => {
+    if (videoRef.current && !isInitialized.current) {
+      videoRef.current.currentTime = 30;
+      isInitialized.current = true;
+    }
+  };
+
+  const handleVideoClick = (video) => {
+    setSelectedVideo(video);
+    setVideoModalOpen(true);
+  };
 
   useEffect(() => {
-    const fetchBackgroundData = async () => {
+    window.scrollTo(0, 0);
+    const fetchAllData = async () => {
       try {
-        const vidsRef = collection(db, 'videos');
-        const q = query(vidsRef, orderBy('createdAt', 'desc'));
-        const querySnapshot = await getDocs(q);
+        const [vidsSnap, subCatsSnap, slidersSnap] = await Promise.all([
+          getDocs(collection(db, 'videos')),
+          getDocs(collection(db, 'subcategories')),
+          getDocs(query(collection(db, 'home_sliders'), orderBy('sortOrder', 'asc')))
+        ]);
+
+        const videos = vidsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const subCats = subCatsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const slidersData = slidersSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => s.isVisible !== false);
         
-        const videosList = [];
-        querySnapshot.forEach((doc) => {
-          videosList.push({ id: doc.id, ...doc.data() });
-        });
+        setRawVideos(videos);
+        console.log("דגימת מבנה סרטון:", videos[0]); // זה ידפיס לנו את כל השדות בקונסול
+        setSubCategories(subCats);
+        setSliders(slidersData);
 
-        setRawVideos(videosList);
-        localStorage.setItem('homepage_raw_videos_cache', JSON.stringify(videosList));
-      } catch (error) {
-        console.error("Error fetching background data:", error);
-      }
+        localStorage.setItem('home_videos_cache', JSON.stringify(videos));
+        localStorage.setItem('home_subcats_cache', JSON.stringify(subCats));
+        localStorage.setItem('home_sliders_cache', JSON.stringify(slidersData));
+
+        const featured = videos.find(v => v.isFeatured === true);
+        if(featured) setFeaturedVideo(featured);
+      } catch (e) { console.error("Error fetching data", e); }
     };
-
-    fetchBackgroundData();
+    fetchAllData();
   }, [db]);
-  const getPodcastImage = (podcastName) => {
-  if (!podcastName) {
-    return '/default-podcast.jpg';
-  }
 
-  return `/podcasts/${podcastName.trim()}.jpg`;
-};
-
-  const { dynamicPodcasts, dynamicDoku, specialContent } = useMemo(() => {
-    const uniqueEpisodesMap = {}; 
-    const dokuList = [];
-    const specialMap = {}; 
-    
-    const fallbackCountMap = {};
-    rawVideos.forEach(v => {
-      if (v.subCategoryHe) {
-        fallbackCountMap[v.subCategoryHe] = (fallbackCountMap[v.subCategoryHe] || 0) + 1;
-      }
-    });
-
-    rawVideos.forEach((data) => {
-      const categoryHe = data.subCategoryHe;
-      const mainCategory = data.mainCategoryHe;
-
-      if (!categoryHe) return;
-
-      if (mainCategory === 'דוקו' || data.isDoku) {
-        dokuList.push({
-          id: data.id,
-          videoTitleHe: data.titleHe || '',
-          videoTitleEn: data.titleEn || '',
-          img: getPodcastImage(categoryHe),
-          duration: data.duration || '',
-          link: `/watch/${data.id}`
-        });
-      } else {
-        let extractedNumber = null;
-        if (data.titleHe) {
-          const match = data.titleHe.match(/פרק\s+(\d+)/);
-          if (match && match[1]) {
-            extractedNumber = parseInt(match[1], 10);
-          }
-        }
-        const finalCount = data.episodesCount || data.episodeNumber || extractedNumber || fallbackCountMap[categoryHe] || 1;
-
-        if (!uniqueEpisodesMap[categoryHe]) {
-  uniqueEpisodesMap[categoryHe] = {
-    id: data.id,
-    podcastNameHe: categoryHe,
-    hostNameHe: data.hostNameHe || '',
-    guestNameHe: data.guestNameHe || '',
-    img: getPodcastImage(categoryHe),
-    videoUrl: data.videoUrl || '',
-    link: `/podcast/${encodeURIComponent(categoryHe.trim())}`,
-    episodesCount: finalCount
-  };
-}
-        if (!specialMap[categoryHe]) {
-          const category = currentLang === 'en' ? data.subCategoryEn || data.subCategoryHe : data.subCategoryHe;
-          const host = currentLang === 'en' ? data.guestNameHe || data.guestNameHe : data.guestNameHe;
-          const fullTitle = host ? `${category} | עם ${host}` : category;
-
-          const dbLang = data.videoLanguage ? data.videoLanguage.trim().toLowerCase() : 'עברית';
-          const isYiddish = dbLang === 'אידיש' || dbLang === 'yiddish' || dbLang === 'yi';
-
-          specialMap[categoryHe] = {
-            id: data.id,
-            img: data.thumbnailUrl,
-            videoUrl: data.videoUrl || '',
-            link: `/podcast/${encodeURIComponent(categoryHe.trim())}`, 
-            fullTitle: fullTitle,
-            languageLabel: isYiddish ? 'אידיש' : 'עברית',
-            badgeClass: isYiddish ? 'lang-badge-yiddish' : 'lang-badge-hebrew'
-          };
+  useEffect(() => {
+    if (!user) return;
+    const fetchRecent = async () => {
+      const profileId = localStorage.getItem('activeProfileId');
+      if (profileId) {
+        const snap = await getDoc(doc(db, `users/${user.uid}/profiles/${profileId}`));
+        if (snap.exists()) {
+          const ids = snap.data().recentlyViewed || [];
+          const watched = ids.map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+          setRecentlyViewed(watched);
         }
       }
-    });
-
-    return {
-      dynamicPodcasts: Object.values(uniqueEpisodesMap), 
-      dynamicDoku: dokuList,
-      specialContent: Object.values(specialMap) 
     };
-  }, [rawVideos, currentLang]);
+    fetchRecent();
+  }, [user, db, rawVideos]);
 
   const openModal = (title, data) => {
     modalDataRef.current = data;
@@ -684,136 +538,130 @@ function Home() {
     setModalOpen(true);
   };
 
-  const closePlayer = useCallback((e) => {
-    if (e) e.stopPropagation();
-    setIsVideoOpen(false);
-  }, []);
 
-  const handleVideoCardClick = (e, item) => {
-    e.preventDefault();
-    e.stopPropagation(); 
-    if (item.videoUrl) {
-      setSelectedVideo(item.videoUrl);
-      setIsVideoOpen(true);
+  const renderSlider = (slider) => {
+    let data = [];
+    let content = null;
+    const itemsPerView = 6;
+
+    switch (slider.type) {
+      case 'episodes_of_week':
+        data = (slider.config?.pinnedVideoIds || []).map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+        content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+          <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+            <SpecialHorizontalCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+          </div>
+        )} />;
+        break;
+
+      case 'continue_watching':
+        data = recentlyViewed;
+        content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+          <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+            <VideoCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+          </div>
+        )} />;
+        break;
+
+      case 'custom':
+        data = (slider.config?.videoIds || []).map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+        content = <Slider data={data} perView={8} gap={12} renderItem={(item) => (
+          <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+            <VideoCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+          </div>
+        )} />;
+        break;
+
+      case 'subcategory_folders':
+        const subIds = slider.config?.subcategoryIds || [];
+        data = subIds.length > 0 ? subCategories.filter(cat => subIds.includes(cat.id)) : subCategories;
+        content = <Slider data={data} perView={8} gap={12} renderItem={(item) => (
+          <div onClick={() => window.location.href = `/podcast/${item.id}`} style={{ cursor: 'pointer' }}>
+            <PodcastCard item={{ ...item, img: item.thumbnailUrl, episodesCount: rawVideos.filter(v => v.subCategoryHe === item.nameHe).length }} />
+          </div>
+        )} />;
+        break;
+      
+     case 'coming_soon':
+        // כאן הקסם: אנחנו מסננים את כל הוידאו שקיימים אצלנו (rawVideos) 
+        // ומחפשים רק את אלו שהשדה comingSoon שלהם הוא true
+        data = rawVideos.filter(v => v.comingSoon === true);
+        
+        content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+          <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+            <SpecialHorizontalCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+          </div>
+        )} />;
+        break;
+
+      default:
+        // ברירת מחדל חכמה: אם יש לו IDs, נציג אותם. 
+        const defaultIds = slider.config?.videoIds || slider.config?.pinnedVideoIds || [];
+        data = defaultIds.map(id => rawVideos.find(v => v.id === id)).filter(Boolean);
+        content = <Slider data={data} perView={itemsPerView} gap={12} renderItem={(item) => (
+          <div onClick={() => handleVideoClick(item)} style={{ cursor: 'pointer' }}>
+            <SpecialHorizontalCard item={{ ...item, img: item.thumbnailUrl || item.img }} />
+          </div>
+        )} />;
+        break;
     }
+
+    // לוגיקה סופית: אם יש נתונים - מציגים. אם אין - לא מציגים (מונע שגיאות).
+    // אם את רוצה לראות את הכותרת גם כשהוא ריק, תורידי את ה-&& data.length > 0
+    return (
+      <section className="slider-section">
+        <div className="slider-header-wrapper" onClick={() => openModal(slider.nameHe, data)}>
+          <h2 className="slider-title">{slider.nameHe}</h2>
+          {data.length > 0 && <span className="show-all-link">הצג הכל &gt;</span>}
+        </div>
+        
+        {data.length > 0 ? (
+          content
+        ) : (
+          <div className="empty-slider-msg" style={{ padding: '20px', color: '#888', textAlign: 'center' }}>
+            {slider.type === 'coming_soon' ? 'תוכן חדש בדרך...' : 'אין תוכן זמין כרגע'}
+          </div>
+        )}
+      </section>
+    );
   };
-  const comingSoonData = [
-  { id: 'cs1', videoTitleHe: 'נדל"ן | עם עו"ד נתן רוזנבלט | הסודות של הנדל"ן החרדי', img: 'https://vz-a6794448-29d.b-cdn.net/9c4c3432-c2e1-4a1f-8491-1b839c49b4b9/thumbnail_e74a6126.jpg', duration: 'בקרוב' },
-  { id: 'cs2', videoTitleHe: 'עתיקות | עם הרב בנימין נויפלד | על שימור ותיעוד ניגונים עתיקים', img: 'https://vz-a6794448-29d.b-cdn.net/b337d1bd-923f-45b4-921e-d13015c67f5f/thumbnail_ffe837a3.jpg', duration: 'בקרוב' },
-  // ניתן להוסיף כאן עוד פריטים
-];
+  // בתוך ה-return של Home, לפני ה-div של home-wrapper
+  console.log("Current sliders array:", sliders);
 
   return (
     <div className="home-wrapper">
-      <div className="hero">
-        <video 
-          autoPlay 
-          muted 
-          loop 
-          playsInline 
-          style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover' }}
-        >
-          <source src="https://vz-a6794448-29d.b-cdn.net/f071201e-d1a9-466a-ad38-3cccbea1632e/playlist.m3u8#t=55" type="application/x-mpegURL" />
-        </video>
-        <div className="hero-overlay"></div>
-        <div className="hero-content">
-          <div className="hero-content-inner">
+      <section className="hero-section">
+        {featuredVideo ? (
+          <video ref={videoRef} className="hero-video" src={featuredVideo.videoUrl} autoPlay muted loop playsInline onCanPlay={handleCanPlay} />
+        ) : (
+          <div className="hero-placeholder" />
+        )}
+        <div className="hero-overlay">
+          <div className="hero-content">
+            <div className="hero-content-inner">
             <h1>{t('hachef_title')}</h1>
-            <p>{t('hachef_des')}</p>
+            <p className='p'>{t('hachef_des')}</p>
             <div className="hero-buttons">
-              <Link to={`/podcast/${encodeURIComponent('השף')}`} className="hero-button-grow">
+             <button className="hero-button-grow" style={{ cursor: 'pointer' }} onClick={() => featuredVideo && handleVideoClick(featuredVideo)}>
                {t('view_now')}
-              </Link>
-            </div>
+             </button>
+           </div>
+           </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <div className="main-content-area">
-        
-
-        {dynamicDoku.length > 0 && (
-          <section className="slider-section">
-            <div className="slider-header-wrapper" onClick={() => openModal("דוקו חדש", dynamicDoku)}>
-              <h2 className="slider-title">דוקו חדש</h2>
-              <span className="show-all-link">הצג הכל &gt;</span>
-            </div>
-            <Slider 
-              data={dynamicDoku} 
-              perView={4} 
-              gap={12} 
-              renderItem={(item) => <VideoCard item={item} />}
-            />
-          </section>
-        )}
-
-        {specialContent.length > 0 && (
-          <section className="slider-section">
-            <div className="slider-header-wrapper" onClick={() => openModal("תכנים נבחרים", specialContent)}>
-              <h2 className="slider-title">{t('new_episodes')}</h2>
-              <span className="show-all-link">הצג הכל &gt;</span>
-            </div>
-            <Slider 
-              data={specialContent} 
-              perView={5} 
-              gap={12} 
-              renderItem={(item) => (
-                <div onClick={(e) => handleVideoCardClick(e, item)} style={{ cursor: 'pointer' }}>
-                    <SpecialHorizontalCard item={item} />
-                </div>
-              )}
-            />
-          </section>
-        )}
-        {dynamicPodcasts.length > 0 && (
-          <section className="slider-section">
-            <div className="slider-header-wrapper" onClick={() => openModal("פודקאסטים", dynamicPodcasts)}>
-              <h2 className="slider-title">{t('our_espides')}</h2>
-              <span className="show-all-link">{t('view_all')} &gt;</span>
-            </div>
-            <Slider
-              data={dynamicPodcasts}
-              perView={5}
-              gap={12}
-              renderItem={(item) => (
-                <div onClick={() => navigate(item.link)} style={{ cursor: 'pointer' }}>
-                  <PodcastCard item={item} />
-                </div>
-              )}
-            />
-          </section>
-        )}
-        <section className="slider-section">
-    <div className="slider-header-wrapper">
-      <h2 className="slider-title">עולה בקרוב</h2>
-    </div>
-    <Slider 
-      data={comingSoonData} 
-      perView={4} 
-      gap={12} 
-      renderItem={(item) => (
-        <div style={{ cursor: 'default' }}>
-          <VideoCard item={item} />
-        </div>
-      )}
-    />
-  </section>
+        {sliders.map(s => <div key={s.id}>{renderSlider(s)}</div>)}
       </div>
 
-      <AllContentModal 
-        isOpen={modalOpen} 
-        onClose={() => setModalOpen(false)}
-        title={modalTitle}
-        data={modalDataRef.current}
-      />
-
-      {isVideoOpen && (
-        <div className="video-overlay" onClick={(e) => closePlayer(e)}>
-          <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="close-modal" onClick={(e) => closePlayer(e)}>✕</button>
-            <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
-              <VideoPlayer url={selectedVideo} />
-            </div>
+      <AllContentModal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={modalTitle} data={modalDataRef.current} />
+      
+      {videoModalOpen && selectedVideo && (
+        <div className="video-player-modal-container">
+          <div className="video-player-wrapper">
+            <button className="close-video-btn" onClick={() => setVideoModalOpen(false)}>✕</button>
+            <VideoPlayer url={selectedVideo.videoUrl} title={selectedVideo.titleHe} videoId={selectedVideo.id} onClose={() => setVideoModalOpen(false)} />
           </div>
         </div>
       )}

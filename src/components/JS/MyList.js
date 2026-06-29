@@ -124,10 +124,10 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { getFirestore, doc, getDoc, initializeFirestore } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { getApp } from 'firebase/app';
-import ReactPlayer from 'react-player';
 import '../CSS/MyList.css';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import VideoPlayer from './VideoPlayer';
 
 const getSafeDb = () => {
   try {
@@ -211,6 +211,7 @@ function MyList() {
   }, [auth, fetchMyList]);
 
   const openPlayer = (videoUrl) => {
+    console.log("Attempting to play URL:", videoUrl); // הוסף שורה זו
     if (!videoUrl) {
       alert("לא נמצא קישור לסרטון זה");
       return;
@@ -267,24 +268,15 @@ function MyList() {
               ✕
             </button>
 
-            <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9' }}>
-              <ReactPlayer
-                url={selectedVideo}
-                controls
-                playing={isReadyToPlay} // יתחיל לנגן אך ורק כשהדפדפן מאשר מוכנות מלאה
-                onReady={() => setIsReadyToPlay(true)} // אירוע מובנה המונע התנגשויות תזמון של הדפדפן
-                width="100%"
-                height="100%"
-                config={{
-                  file: {
-                    forceHLS: true,
-                    hlsOptions: {
-                      enableWorker: false
-                    }
-                  }
-                }}
-              />
-            </div>
+           <div style={{ width: '100%' }}>
+  <VideoPlayer
+    url={selectedVideo}
+    title=""
+    videoId=""
+    user={auth.currentUser}
+    profileId={localStorage.getItem('activeProfileId')}
+  />
+</div>
 
           </div>
         </div>

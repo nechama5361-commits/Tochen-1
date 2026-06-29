@@ -1,5 +1,18 @@
+.video-modal {
+  /* שנה את הגובה לערך הרצוי, למשל: */
+  height: 80vh; /* 80% מגובה המסך */
+  max-height: 90vh; /* הגבלה כדי שלא יחרוג מהמסך */
+  
+  /* אם יש רוחב מוגדר, כדאי לוודא שהוא תואם */
+  width: 90vw; 
+  
+  /* מומלץ להוסיף כדי שהווידאו יתפרס נכון בתוך המלבן החדש */
+  display: flex;
+  flex-direction: column;
+}
+
 .podcast-page-wrapper {
-  background-color: #1a1a1a;
+  background-color: #484747;
   min-height: 100vh;
   padding: 110px 20px 50px;
   color: white;
@@ -14,7 +27,7 @@
   flex-direction: column;
   align-items: flex-start;
   position: relative;
-  max-width: 600px;
+  max-width: 800px;
   margin: 0 auto 30px auto;
   width: 100%;
 }
@@ -48,6 +61,8 @@
 
 .podcast-main-img {
   width: 100%;
+  /* max-width: 800px; */
+  margin: 0 auto;
   height: auto;
   border-radius: 15px;
   object-fit: cover;
@@ -88,16 +103,16 @@
   font-weight: 600;
   letter-spacing: 0.5px;
 }
-
+/* 
 .stars-container {
   display: flex;
-  flex-direction: row-reverse; /* מאפשר סימון כוכבים נכון מימין לשמאל בריאקט */
+  flex-direction: row-reverse; 
   gap: 4px;
 }
 
 .star-item {
   font-size: 26px;
-  color: #3e3e3e; /* כוכב ריק כהה ואלגנטי */
+  color: #3e3e3e; 
   cursor: pointer;
   transition: color 0.15s ease, transform 0.1s ease;
   user-select: none;
@@ -108,7 +123,28 @@
 }
 
 .star-item.filled {
-  color: #ffcc00; /* זהב בהיר זורח */
+  color: #ffcc00; 
+  text-shadow: 0 0 6px rgba(255, 204, 0, 0.5);
+} */
+ .stars-container {
+  display: flex;
+  gap: 4px;
+}
+
+.star-item {
+  font-size: 26px;
+  color: #3e3e3e;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.1s ease;
+  user-select: none;
+}
+
+.star-item:hover {
+  transform: scale(1.15);
+}
+
+.star-item.filled {
+  color: #ffcc00;
   text-shadow: 0 0 6px rgba(255, 204, 0, 0.5);
 }
 
@@ -226,7 +262,7 @@
 }
 
 .favorite-btn:hover { color: #ef4444; }
-.like-btn:hover { color: #3b82f6; }
+.like-btn:hover { color: #ffd700; }
 
 .play-button {
   background-color: #ffd700;
@@ -418,4 +454,76 @@
     flex-direction: row;
     gap: 12px;
   }
+}
+
+.views-display {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 18px;
+  width: 50px;
+  color: #666;
+}
+
+.views-display svg {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.views-display span {
+  position: absolute;
+  left: calc(50% + 16px);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.views-display,
+.views-display * {
+  cursor: default !important;
+}
+
+.favorite-btn {
+  position: relative;
+}
+
+.custom-tooltip {
+  position: absolute;
+  right: 50%;
+  transform: translateX(50%);
+  bottom: 130%;
+
+  background: rgba(20, 20, 20, 0.95);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.custom-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 50%;
+  transform: translateX(50%);
+
+  border-width: 5px;
+  border-style: solid;
+  border-color: rgba(20, 20, 20, 0.95) transparent transparent transparent;
+}
+
+.favorite-btn:hover .custom-tooltip {
+  opacity: 1;
+  visibility: visible;
 }

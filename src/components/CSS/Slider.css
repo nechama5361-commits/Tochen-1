@@ -1,203 +1,307 @@
-/* ===== מבנה כללי וחלון הסליידר ===== */
-.cards-slider {
-  position: relative;
-  width: 96%;
-  margin: 20px auto;
-  direction: rtl;
-  box-sizing: border-box;
-}
-.cards-window {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  padding: 10px 0; 
-}
-.cards-track {
-  display: flex;
-  padding: 15px 0;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+/* ===== מבנה כללי ===== */
+.cards-slider { 
+    position: relative; 
+    width: 96%; 
+    margin: 0 auto; /* שיניתי מ-20px ל-0 כדי להצמיד למעלה */    
+    box-sizing: border-box; 
+    overflow: hidden; /* מבטיח ששום דבר לא יחרוג מהמסגרת */
 }
 
-/* מעטפת הקישורים עם האצת GPU מלאה */
-.card-link-wrapper,
-.podcast-card-link,
-.video-card-link {
-  text-decoration: none !important; 
-  outline: none;
-  color: inherit;
-  box-sizing: border-box;
-  display: block;
-  transform: translateZ(0); 
-  will-change: transform; 
-  backface-visibility: hidden;
-  transition: transform 0.25s ease-out;
+.cards-window { 
+    position: relative; 
+    width: 100%; 
+    padding-top: 0px;    /* צמוד לכותרת */
+    padding-bottom: 20px;
 }
 
-@media (hover: hover) {
-  .podcast-card-link:hover,
-  .video-card-link:hover,
-  .card-link-wrapper:hover {
-    transform: scale(1.04) translateZ(0);
-    z-index: 5;
-  }
+.cards-track { 
+    display: flex; 
+    transition: transform 3.0s cubic-bezier(0.16, 1, 0.3, 1); 
+    gap: 12px; 
 }
 
-/* ===== כרטיס סליידר פודקאסטים ותכנים נבחרים ===== */
-.custom-podcast-card {
-  width: 100%;
-  background: #222222; 
-  border-radius: 16px; 
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
-  padding: 0; 
-  display: flex;
-  flex-direction: column;
-}
-.podcast-image-wrapper {
-  width: 100%;
-  aspect-ratio: 16 / 11; 
-  overflow: hidden;
-  background-color: #1a1a1a;
-}
-.podcast-image-wrapper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.podcast-card-content {
-  padding: 14px 12px; 
-}
-.podcast-title-row {
-  display: flex;
-  flex-direction: row-reverse; 
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-.podcast-title-row h3 {
-  font-size: 13.5px;
-  margin: 0;
-  color: #ffffff; 
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: right;
-  flex: 1;
+/* ===== מעטפת כרטיס (6 כרטיסיות קבועות) ===== */
+.card-link-wrapper {
+    /* חישוב מדויק ל-6 כרטיסים בשורה */
+    /* flex: 0 0 calc((100% - (12px * 5)) / 6);
+    min-width: calc((100% - (12px * 5)) / 6);
+    transition: transform 0.25s ease-out;
+    position: relative; */
+
+
+    flex: 0 0 calc((100% - (12px * 7)) / 8); /* חישוב ל-8 כרטיסים */
+    min-width: calc((100% - (12px * 7)) / 8);
+    transition: transform 0.25s ease-out;
+    position: relative;
 }
 
-/* תגית מספר פרקים */
-.podcast-episodes-badge {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background-color: #111111; 
-  color: #ffffff;
-  padding: 5px 10px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  font-weight: bold;
-  white-space: nowrap;
-}
-.podcast-episodes-badge svg {
-  fill: #ffffff;
-  width: 13px;
-  height: 13px;
+
+.card-link-wrapper:hover { z-index: 10; }
+
+.custom-podcast-card { 
+    display: flex; 
+    flex-direction: column;
+    text-decoration: none !important; 
+    width: 100%; 
+    background: #222222; 
+    border-radius: 16px; 
+    overflow: hidden; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4); 
+    transition: transform 0.25s ease-out;
 }
 
-/* תגית שפה דינמית */
-.podcast-language-badge {
-  display: flex;
-  align-items: center;
-  padding: 5px 12px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  font-weight: bold;
-  white-space: nowrap;
-}
-.lang-badge-hebrew {
-  background-color: #d4af37; /* צהוב עברית */
-  color: #111111;
-}
-.lang-badge-yiddish {
-  background-color: #27ae60; /* ירוק אידיש */
-  color: #ffffff;
+.card-link-wrapper:hover .custom-podcast-card {
+    transform: scale(1.15); /* צמצמתי מעט כדי שלא יחרוג מדי */
 }
 
-/* ===== כרטיס וידאו ודוקו (יחס 16:9) ===== */
-.standard-video-card {
-  width: 100%;
-  background: #1e1e1e;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-}
-.video-image-wrapper {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-}
-.video-image-wrapper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.video-card-content {
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.video-card-content h4 {
-  font-size: 13px;
-  margin: 0;
-  color: #fff;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.video-duration {
-  font-size: 11px;
-  color: #aaa;
+/* ===== כרטיס פודקאסט מעוצב (ללא שוליים) ===== */
+.podcast-image-wrapper { 
+    width: 100%; 
+    aspect-ratio: 16 / 9; /* יחס המותאם בדיוק לתמונה */
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    background-color: #000;
 }
 
-/* ===== חיצים ===== */
+.podcast-image-wrapper img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; /* מותח את התמונה למילוי מלא ללא רווחים */
+}
+
+.podcast-card-content { padding: 10px; } /* צמצום פדינג פנימי */
+.podcast-title-row { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 8px; }
+.podcast-title-row h3 { font-size: 13px; color: #ffffff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; flex: 1; }
+
+.podcast-episodes-badge { background-color: #111111; color: #ffffff; padding: 2px 6px; border-radius: 6px; font-size: 9px; }
+.podcast-language-badge { padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: bold; }
+.lang-badge-hebrew { background-color: #d4af37; color: #111111; }
+.lang-badge-yiddish { background-color: #27ae60; color: #ffffff; }
+
+/* ===== חיצים וכיווניות ===== */
+.slider-btn { position: absolute; top: 47%; transform: translateY(-50%); height: 80px; width: 50px; background: transparent; color: white; border: none; cursor: pointer; z-index: 10; font-size: 50px; display: flex; align-items: center; justify-content: center; }
+.prev-btn { right: -15px; } .next-btn { left: -15px; }
+.rtl-mode { direction: rtl; } 
+
+/* ===== ניקוי סגנונות גורף ===== */
+.cards-slider a, .cards-slider a:link, .card-link-wrapper *, .custom-podcast-card {
+    text-decoration: none !important;
+    /* border: none !important; */
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+
+
+/* הוסף את אלו בסוף ה-CSS שלך */
+/* @media (max-width: 1200px) { .card-link-wrapper { flex: 0 0 calc((100% - (12px * 3)) / 4); } }
+@media (max-width: 900px) { .card-link-wrapper { flex: 0 0 calc((100% - (12px * 1)) / 2); } }
+@media (max-width: 600px) { .card-link-wrapper { flex: 0 0 100%; } } */
+@media (max-width: 1400px) { .card-link-wrapper { flex: 0 0 calc((100% - (12px * 5)) / 6); } }
+@media (max-width: 1100px) { .card-link-wrapper { flex: 0 0 calc((100% - (12px * 3)) / 4); } }
+@media (max-width: 768px) { .card-link-wrapper { flex: 0 0 calc((100% - (12px * 1)) / 2); } }
+
+/* הגדרת חץ מוסתר כברירת מחדל */
+.prev-btn { display: none; }
+/* הסתרת כפתורים כשהם במצב מושבת */
+.slider-btn.disabled {
+    display: none !important;
+}
+
 .slider-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 60px;
-  width: 50px;
-  background: none;
-  color: white;
-  border: none;
-  cursor: pointer;
-  z-index: 10;
-  font-size: 50px;
-  font-weight: bold;
-  text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
-}
-.prev-btn { right: -10px; }
-.next-btn { left: -10px; }
-.slider-btn.disabled { opacity: 0; pointer-events: none; }
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 90px;
+    height: auto;
+    transform: none;
 
-/* ===== רספונסיביות מלאה וחלקה ===== */
-@media (max-width: 1200px) {
-  .card-link-wrapper { flex: 0 0 calc((100% - (12px * 3)) / 4) !important; }
+    border: none;
+    cursor: pointer;
+    z-index: 50;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: white;
+    font-size: 50px;
+
+    opacity: 1;
+    transition: all 0.25s ease;
 }
-@media (max-width: 900px) {
-  .card-link-wrapper { flex: 0 0 calc((100% - (12px * 2)) / 3) !important; }
+
+/* הצגת האזור רק במעבר עכבר על הסליידר */
+/* .cards-slider:hover .slider-btn {
+    opacity: 1;
+} */
+
+/* צד ימין */
+.prev-btn {
+    right: 0;
+    background: linear-gradient(
+        to left,שב
+        rgba(0,0,0,0.75),
+        rgba(0,0,0,0)
+    );
 }
-@media (max-width: 650px) {
-  .cards-slider { width: 94%; }
-  .card-link-wrapper { flex: 0 0 calc((100% - (12px * 1)) / 2) !important; }
-  .prev-btn { right: -15px; }
-  .next-btn { left: -15px; }
-  .podcast-title-row h3 { font-size: 12px; }
-  .podcast-language-badge, .podcast-episodes-badge { padding: 4px 8px; font-size: 10.5px; }
+
+/* צד שמאל */
+.next-btn {
+    left: 0;
+    background: linear-gradient(
+        to right,
+        rgba(0,0,0,0.75),
+        rgba(0,0,0,0)
+    );
 }
-@media (max-width: 450px) {
-  .card-link-wrapper { flex: 0 0 100% !important; }
+
+
+
+
+
+
+
+
+/* וודאי שהאזור שבו הכרטיסיות נמצאות תופס את הגובה הרצוי */
+.cards-window { 
+    position: relative; 
+    width: 100%; 
+    padding: 0px 0; 
+}
+
+/* עדכון הכפתורים */
+.slider-btn {
+    position: absolute;
+    top: 0px; /* תואם ל-padding שיש ב-cards-window */
+    bottom: 0px; /* תואם ל-padding שיש ב-cards-window */
+    height: auto; /* מאפשר לכפתור להימתח לפי הגובה של הכרטיסיות */
+    width: 90px;
+    
+    border: none;
+    cursor: pointer;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 50px;
+    opacity: 1;
+    transition: all 0.25s ease;
+}
+
+/* ביטול הטרנספורמציה הקודמת שלא רלוונטית יותר למיקום */
+.slider-btn {
+    transform: none; 
+}
+
+
+
+
+
+
+
+
+/* עיגול פינות חיצוניות עבור כפתור PREV (צד ימין ב-RTL, צד שמאל ב-LTR) */
+.prev-btn {
+    right: 0;
+    /* עיגול הפינות הימניות: למעלה-ימין ולמטה-ימין */
+    border-radius: 0 16px 16px 0;
+    /* שינוי ה-gradient כדי שייראה טוב יותר עם הפינות המעוגלות (אופציונלי) */
+    background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%);
+}
+
+/* עיגול פינות חיצוניות עבור כפתור NEXT (צד שמאל ב-RTL, צד ימין ב-LTR) */
+.next-btn {
+    left: 0;
+    /* עיגול הפינות השמאליות: למעלה-שמאל ולמטה-שמאל */
+    border-radius: 16px 0 0 16px;
+    /* שינוי ה-gradient כדי שייראה טוב יותר עם הפינות המעוגלות (אופציונלי) */
+    background: linear-gradient(to left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* הגדרה ייחודית ל-6 כרטיסיות בסליידר */
+/* .cards-slider.per-view-6 .card-link-wrapper {
+    flex: 0 0 calc((100% - (12px * 5)) / 6) !important;
+    min-width: calc((100% - (12px * 5)) / 6) !important;
+} */
+/* 
+.cards-slider, .cards-window, .slider-header-wrapper {
+    border: 1px solid red !important;
+} */
+.slider-header-wrapper {
+    margin-bottom: -15px !important; /* מספר שלילי "ימשוך" את הסליידר למעלה */
+}
+/* מחיקה/הערה של השורות האלו ב- .card-link-wrapper המקורי שלך: */
+/* .card-link-wrapper {
+    flex: 0 0 calc((100% - (12px * 7)) / 8); 
+    min-width: calc((100% - (12px * 7)) / 8);
+}
+*/
+
+/* במקום זה, הנה הדינמיות החדשה */
+.cards-slider.per-view-8 .card-link-wrapper {
+    flex: 0 0 calc((100% - (12px * 7)) / 8) !important;
+    min-width: calc((100% - (12px * 7)) / 8) !important;
+}
+
+.cards-slider.per-view-6 .card-link-wrapper {
+    flex: 0 0 calc((100% - (12px * 5)) / 6) !important;
+    min-width: calc((100% - (12px * 5)) / 6) !important;
+}
+/* --- רספונסיביות גורפת --- */
+
+/* בטאבלט / מסכים בינוניים - נציג 4 כרטיסים */
+@media (max-width: 1100px) {
+    .cards-slider .card-link-wrapper {
+        flex: 0 0 calc((100% - (12px * 3)) / 4) !important;
+        min-width: calc((100% - (12px * 3)) / 4) !important;
+    }
+}
+
+/* במובייל - נציג 2 כרטיסים */
+@media (max-width: 768px) {
+    .cards-slider .card-link-wrapper {
+        flex: 0 0 calc((100% - (12px * 1)) / 2) !important;
+        min-width: calc((100% - (12px * 1)) / 2) !important;
+    }
+}
+
+/* במובייל קטן מאוד - נציג כרטיס 1 (אופציונלי) */
+@media (max-width: 480px) {
+    .cards-slider .card-link-wrapper {
+        flex: 0 0 100% !important;
+        min-width: 100% !important;
+    }
+}
+
+.cards-window { 
+    position: relative; 
+    width: 100%; 
+    /* הוספת padding למעלה ולמטה כדי לתת מקום ל-scale */
+    padding: 30px 0; 
+}
+
+.cards-slider { 
+    position: relative; 
+    width: 96%; 
+    margin: 0 auto;
+    box-sizing: border-box; 
+    /* מסירים את ה-overflow: hidden אם הוא נמצא כאן וחוסם את הגדילה */
+    /* overflow: hidden; */ 
 }
