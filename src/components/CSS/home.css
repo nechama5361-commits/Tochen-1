@@ -19,33 +19,100 @@
   position: absolute;
   bottom: 0; right: 0;
   width: 100%; height: 100%;
-  background: linear-gradient(to left, rgba(0,0,0,0.8), transparent);
+  background: linear-gradient(to top, rgba(0,0,0,0.85), transparent 50%);
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
+  align-items: flex-end;
+  justify-content: center;
   direction: rtl;
-  padding-right: 80px;
+  padding-bottom: 30px;
   z-index: 5;
 }
 
 .hero-content {
   color: #fff;
   max-width: 600px;
-  text-align: right;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.hero-content h1 { font-size: 60px; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.7); }
-.p{
-  font-size: 30px;margin: 0
-  ;margin-bottom: 25px;margin-top: 10px;
+.hero-content h1 { font-size: 60px; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.7); }
 
+.p {
+  font-size: 30px;
+  margin: 0;
+  margin-bottom: 25px;
+  margin-top: 10px;
 }
+
 .hero-button-grow {
   padding: 12px 30px; font-size: 18px; background: #D4AF37;
   border: none; border-radius: 5px; color: #000; cursor: pointer;
   transition: transform 0.2s;
 }
 .hero-button-grow:hover { transform: scale(1.05); background: #fff; }
+
+/* --- כפתור "מומלץ לצפייה" (לא לחיץ, ללא GROW) + מלבן פליי לחיץ עם GROW --- */
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+}
+
+.hero-play-pill {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.hero-play-text {
+  background: #D4AF37;
+  color: #181818;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 16px 32px;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.hero-play-circle {
+  width: 56px;
+  height: 56px;
+  background: #D4AF37;
+  color: #181818;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  transition: background 0.15s, transform 0.15s;
+  cursor: pointer;
+}
+
+.hero-play-circle:hover {
+  transform: scale(1.1);
+  background: #e9c659;
+}
+
+.hero-play-circle:active {
+  transform: scale(0.95);
+}
+
+/* כותרת הסרטון מתחת לכפתור, עדיין על הוידאו */
+.hero-video-title {
+  margin-top: 14px;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 400;
+  text-align: center;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+}
 
 /* --- 3. סליידרים: מניעת חיתוך וסידור --- */
 .main-content-area {
@@ -55,18 +122,16 @@
   background-color: #181818;
 }
 
-/* מרווח בין הסרטון לכותרת הראשונה */
 .main-content-area > div:first-child .slider-section {
   padding-top: 50px;
 }
 
 .slider-section {
   margin-bottom: 40px;
-  padding: 20px 0; /* מרווח למעלה ולמטה למניעת חיתוך ה-GROW */
-  overflow: visible; /* קריטי למניעת חיתוך */
+  padding: 20px 0;
+  overflow: visible;
 }
 
-/* הגדרת גובה דינמי לסליידר */
 .slider-container, .swiper-container {
   height: auto !important;
   overflow: visible !important;
@@ -84,7 +149,7 @@
   direction: rtl;
 }
 
-.slider-title { color: #D4AF37; font-size: 22px; margin: 0 0 0 15px; white-space: nowrap; margin-right: 10px;margin-bottom: 10px;}
+.slider-title { color: #D4AF37; font-size: 22px; margin: 0 0 0 15px; white-space: nowrap; margin-right: 10px; margin-bottom: 0; }
 
 .show-all-link {
   color: #D4AF37; font-size: 14px;
@@ -111,34 +176,8 @@
   position: relative;
   box-shadow: 0 8px 16px rgba(0,0,0,0.5);
 }
-/* home.css */
-.video-player-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.95);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999; /* קריטי כדי שיהיה מעל הכל */
-}
-/* home.css */
-.video-player-modal-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.95); /* רקע שחור חצי שקוף */
-  display: flex;
-  align-items: center; /* מרכז אנכית */
-  justify-content: center; /* מרכז אופקית */
-  z-index: 9999; /* מוודא שזה הכי גבוה */
-  overflow: hidden;
-}
-/* home.css */
+
+/* --- מודל נגן הוידאו --- */
 .video-player-modal-container {
   position: fixed;
   top: 0;
@@ -150,7 +189,8 @@
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  animation: fadeIn 0.3s ease-out; /* האפקט של הקפיצה החלקה */
+  overflow: hidden;
+  animation: fadeIn 0.3s ease-out;
 }
 
 @keyframes fadeIn {
@@ -158,40 +198,8 @@
   to { opacity: 1; transform: scale(1); }
 }
 
-.close-video-btn {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  border: none;
-  color: white;
-  font-size: 30px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  cursor: pointer;
-  z-index: 10000;
-  transition: background 0.3s;
-}
-
-.close-video-btn:hover {
-}
-/* מודל הרקע שמחשיך */
-.video-player-modal-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-
-/* הקונטיינר שמחזיק את הנגן וה-X */
 .video-player-wrapper {
-  position: relative; /* ה-X ימוקם ביחס לזה */
+  position: relative;
   width: 100%;
   max-width: 1100px;
   animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -202,11 +210,10 @@
   to { opacity: 1; transform: scale(1); }
 }
 
-/* ה-X ממוקם בפינה הימנית העליונה של הנגן */
 .close-video-btn {
   position: absolute;
-  top: -25px; /* מעט מעל הווידאו */
-  right: 0;   /* צמוד לימין של הווידאו */
+  top: -25px;
+  right: 0;
   background: none;
   border: none;
   color: white;
@@ -216,22 +223,19 @@
 }
 
 .close-video-btn:hover {
-  color: #FFD700; /* צבע זהב/צהוב במעבר עכבר */
+  color: #FFD700;
 }
 
 /* --- תיקוני רספונסיביות למובייל --- */
 @media (max-width: 768px) {
-  /* הקטנת כותרת ה-Hero שלא תהיה ענקית מדי */
   .hero-content h1 { font-size: 2.5rem; }
   .p { font-size: 18px; }
 
-  /* התאמת ה-X במודל שלא יצא מהמסך */
   .close-video-btn {
-    top: -20px; 
+    top: -20px;
     right: 10px;
   }
-  
-  /* התאמת המודל שיתפוס פחות רוחב במסכים קטנים */
+
   .video-player-wrapper {
     width: 95%;
   }
@@ -243,9 +247,304 @@ body, html {
   margin: 0;
   padding: 0;
 }
+
 .hero-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1.12); /* מגדיל את הסרטון ב-10% מהמרכז */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12);
+}
+
+/* ===================================================
+   גרסה אנגלית (LTR) - מראה לעמוד הבית
+   =================================================== */
+
+body.ltr .hero-overlay {
+  direction: ltr;
+  justify-content: center;
+  padding-right: 0;
+  padding-left: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.85), transparent 50%);
+}
+
+body.ltr .hero-content {
+  text-align: center;
+}
+
+body.ltr .hero-video-title {
+  text-align: center;
+}
+
+body.ltr .hero-buttons {
+  justify-content: center;
+}
+
+body.ltr .slider-header-wrapper {
+  direction: ltr;
+  justify-content: flex-start;
+}
+
+body.ltr .slider-title {
+  margin: 0 15px 10px 0;
+}
+
+body.ltr .show-all-link {
+  transform: translateX(-10px);
+}
+
+body.ltr .slider-header-wrapper:hover .show-all-link {
+  transform: translateX(0);
+}
+
+body.ltr .close-video-btn {
+  right: auto;
+  left: 0;
+}
+
+@media (max-width: 768px) {
+  body.ltr .close-video-btn {
+    right: auto;
+    left: 10px;
+  }
+}
+
+
+
+
+
+
+
+
+/* --- שורה ראשונה: כותרת מימין + שפה משמאל --- */
+.title-language-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: rtl;
+  gap: 8px;
+}
+
+.title-language-row h3 {
+  margin: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta-language-pill {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* --- צפיות מתחת לכותרת --- */
+.meta-views {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ccc;
+  font-size: 12px;
+  margin-top: 4px;
+  direction: rtl;
+  white-space: nowrap;
+}
+
+.meta-views::before {
+  content: "👁";
+  font-size: 12px;
+}
+
+/* --- כותרת הפרק --- */
+.title-language-row h3 {
+  margin: 0;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- מספר הצופים --- */
+.meta-views {
+  font-size: 12px;
+  font-weight: 400;
+  color: #ccc;
+}
+.meta-language-pill {
+  background: #1f1f1f;
+  border: 1px solid #fff;
+  color: #D4AF37;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 14px;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.custom-podcast-card {
+  width: 100%;
+  overflow: hidden; /* מוודא שכלום לא בורח מהכרטיסייה */
+}
+
+.podcast-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0; /* עיגול רק למעלה, לא למטה */
+  margin: 0;
+  padding: 0;
+}
+
+.podcast-image-wrapper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.custom-podcast-card {
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  position: relative; /* חשוב כדי שהילדים לא יברחו */
+}
+
+.podcast-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+.podcast-image-wrapper img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ברירת מחדל כללית - בלי aspect-ratio קבוע */
+.podcast-image-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+.podcast-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* רק לכרטיסי פרקים (SpecialHorizontalCard) - 16:9 */
+.custom-podcast-card .podcast-image-wrapper:not(.podcast-image-wrapper--square) {
+  aspect-ratio: 16 / 9;
+}
+
+.custom-podcast-card .podcast-image-wrapper:not(.podcast-image-wrapper--square) img {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* כרטיסי פודקאסטים - יחס ריבועי, ללא absolute */
+.podcast-image-wrapper--square {
+  aspect-ratio: 1 / 1;
+}
+
+.custom-podcast-card {
+  overflow: hidden;
+  border-radius: 12px; /* עיגול בכל ארבע הפינות */
+}
+
+.podcast-image-wrapper {
+  border-radius: 12px 12px 0 0; /* עדיין רק עיגול למעלה בתמונה עצמה */
+}
+.hero-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  /* background-color: #000; */
+  overflow: hidden;
+  /* padding-top: 140px; בגובה ה-navbar שלך (עדכנתם אותו ל-100px קודם) */
+  box-sizing: border-box; /* חשוב! כדי שה-padding לא יגדיל את הגובה בפועל */
+}
+.hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12); /* היה 1.12 - ביטלתי את ההגדלה */
+}
+.hero-video-title {
+  margin-top: 14px;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 400;
+  text-align: center;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90vw;
+}
+
+
+.hero-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+  background-size: 200% 100%;
+  animation: heroShimmer 1.8s infinite;
+}
+
+@keyframes heroShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+body.ltr .title-language-row {
+  direction: ltr;
+}
+
+body.ltr .meta-views {
+  direction: ltr;
+}
+/* --- כרטיסי פרקים (SpecialHorizontalCard): הופך כותרת/שפה וגם צפיות --- */
+body.ltr .title-language-row {
+  direction: ltr;
+}
+
+body.ltr .meta-views {
+  direction: ltr;
+}
+
+/* --- כרטיסי פודקאסטים (PodcastCard): הופך שם הפודקאסט/מס' פרקים --- */
+body.ltr .podcast-title-row {
+  direction: ltr;
+}
+.hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.1);
+  transform-origin: top; /* חדש - קובע שההגדלה "תדחוף" רק כלפי מטה */
+}
+.nav-logo-link {
+  margin-inline-start: clamp(-10px, 10vw, 140px);
 }

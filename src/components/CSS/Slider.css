@@ -81,7 +81,7 @@
 
 /* ===== חיצים וכיווניות ===== */
 .slider-btn { position: absolute; top: 47%; transform: translateY(-50%); height: 80px; width: 50px; background: transparent; color: white; border: none; cursor: pointer; z-index: 10; font-size: 50px; display: flex; align-items: center; justify-content: center; }
-.prev-btn { right: -15px; } .next-btn { left: -15px; }
+.prev-btn { right: 0px; } .next-btn { left: 0px; }
 .rtl-mode { direction: rtl; } 
 
 /* ===== ניקוי סגנונות גורף ===== */
@@ -140,21 +140,21 @@
 /* צד ימין */
 .prev-btn {
     right: 0;
-    background: linear-gradient(
+    /* background: linear-gradient(
         to left,שב
         rgba(0,0,0,0.75),
-        rgba(0,0,0,0)
-    );
+        rgba(0,0,0,0) */
+    /* ); */
 }
 
 /* צד שמאל */
 .next-btn {
     left: 0;
-    background: linear-gradient(
+    /* background: linear-gradient(
         to right,
         rgba(0,0,0,0.75),
         rgba(0,0,0,0)
-    );
+    ); */
 }
 
 
@@ -209,7 +209,7 @@
     /* עיגול הפינות הימניות: למעלה-ימין ולמטה-ימין */
     border-radius: 0 16px 16px 0;
     /* שינוי ה-gradient כדי שייראה טוב יותר עם הפינות המעוגלות (אופציונלי) */
-    background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%);
+    /* background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%); */
 }
 
 /* עיגול פינות חיצוניות עבור כפתור NEXT (צד שמאל ב-RTL, צד ימין ב-LTR) */
@@ -218,7 +218,7 @@
     /* עיגול הפינות השמאליות: למעלה-שמאל ולמטה-שמאל */
     border-radius: 16px 0 0 16px;
     /* שינוי ה-gradient כדי שייראה טוב יותר עם הפינות המעוגלות (אופציונלי) */
-    background: linear-gradient(to left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%);
+    /* background: linear-gradient(to left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%); */
 }
 
 
@@ -294,7 +294,7 @@
     position: relative; 
     width: 100%; 
     /* הוספת padding למעלה ולמטה כדי לתת מקום ל-scale */
-    padding: 30px 0; 
+    padding: 20px 0; 
 }
 
 .cards-slider { 
@@ -304,4 +304,66 @@
     box-sizing: border-box; 
     /* מסירים את ה-overflow: hidden אם הוא נמצא כאן וחוסם את הגדילה */
     /* overflow: hidden; */ 
+}
+
+/* ===================================================
+   גרסה אנגלית (LTR) - Slider
+   =================================================== */
+
+/* כותרת הכרטיס - מתיישרת לשמאל */
+/* .ltr-mode .podcast-title-row {
+  flex-direction: row;
+}
+
+.ltr-mode .podcast-title-row h3 {
+  text-align: left;
+} */
+
+/* כפתורי הניווט - מתחלפים מקום (prev=שמאל, next=ימין) */
+.ltr-mode .prev-btn {
+  right: auto;
+  left: 0;
+  border-radius: 16px 0 0 16px;
+  /* background: linear-gradient(to left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%); */
+}
+
+.ltr-mode .next-btn {
+  left: auto;
+  right: 0;
+  border-radius: 0 16px 16px 0;
+  /* background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%); */
+}
+.cards-slider.per-view-5 .card-link-wrapper {
+    flex: 0 0 calc((100% - (12px * 4)) / 5) !important;
+    min-width: calc((100% - (12px * 4)) / 5) !important;
+}
+.cards-slider.per-view-8 .card-link-wrapper {
+    flex: 0 0 calc((100% - (12px * 7)) / 8) !important;
+    min-width: calc((100% - (12px * 7)) / 8) !important;
+}
+
+.cards-slider.per-view-6 .card-link-wrapper {
+    flex: 0 0 calc((100% - (12px * 5)) / 6) !important;
+    min-width: calc((100% - (12px * 5)) / 6) !important;
+}
+
+.cards-slider.per-view-5 .card-link-wrapper {
+    flex: 0 0 calc((100% - (12px * 4)) / 5) !important;
+    min-width: calc((100% - (12px * 4)) / 5) !important;
+}
+.slider-btn {
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.slider-btn:hover {
+    transform: scale(1.2) !important;
+    color:#d4af37
+}
+body.ltr .podcast-title-row {
+  direction: ltr;
+  flex-direction: row-reverse;
+}
+
+body.ltr .podcast-title-row h3 {
+  text-align: left;
 }

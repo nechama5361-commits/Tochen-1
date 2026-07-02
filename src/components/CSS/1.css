@@ -1,426 +1,193 @@
-קביעות כלליות
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&display=swap');
 
-
-
-
-
-
-
-
-/* HERO SECTION - מסך מלא */
-.hero {
-    position: relative !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    display: flex !important;
-    align-items: center !important;
-    border-radius: 0 !important;
+/* אלמנט הפוטר הראשי - שוליים עליונים ותחתונים צומצמו למינימום */
+.main-footer {
+  background-color: #222222;
+  padding: 20px 0; /* צומצם משמעותית כדי לשמור על גובה דק */
+  border-top: 1px solid #333;
+  width: 100%;
+  margin-top: auto;
+  box-sizing: border-box;
+  font-family: 'Assistant', sans-serif !important;
 }
 
-/* שכבת הווידאו */
-.video-background {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    z-index: 1 !important;
-    overflow: hidden !important;
-    border-radius: 0 !important;
-    pointer-events: none !important;
+/* אזור הניוזלטר (כרגע חסום ב-HTML, נשאר מעוצב למקרה שתחזיר אותו) */
+.newsletter-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  max-width: 450px;
+  margin: 0 auto 15px auto;
+  padding: 15px 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
 }
 
-/* וידאו HTML */
-.video-background video,
-.video-background-player {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    border-radius: 0 !important;
+.newsletter-title {
+  color: #D4AF37; 
+  font-size: 16px; /* הכתב הגדל */
+  font-weight: bold;
+  margin-bottom: 12px;
+  text-align: center;
 }
 
-/* YouTube / Vimeo iframe */
-.video-background iframe {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    border: none !important;
-    border-radius: 0 !important;
-}
-
-/* תוכן מעל הווידאו */
-.hero-content {
-    position: relative !important;
-    z-index: 3 !important;
-    width: 100% !important;
-    padding-inline-start: 50px !important;
-    padding-top: 120px !important;
-    box-sizing: border-box !important;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* מבנה העמוד */
-.home-wrapper {
+.newsletter-form {
   display: flex;
   flex-direction: column;
   width: 100%;
-  background-color: #181818; /* צבע רקע תואם לאתר */
+  gap: 10px;
 }
 
-/* אזור הוידאו הראשי */
-.hero-section {
-  width: 100%;
-  height: 100vh; /* 80% מגובה המסך כדי שיראו שהעמוד ממשיך למטה */
-  position: relative;
-  background-color: #000;
+@media (min-width: 768px) {
+  .newsletter-form {
+    flex-direction: row;
+    gap: 8px;
+  }
 }
 
-/* דואג שהוידאו/אייפרים ימלא את אזור הגיבור */
-.hero-section iframe, .hero-section video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border: none;
-}
-
-/* מיקום הכותרת מעל הוידאו */
-.hero-overlay {
-  position: absolute;
-  bottom: 50px;
-  right: 50px;
-  color: white;
-  z-index: 10;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
-}
-
-/* אזור הסליידרים - נותן מרווח מהוידאו */
-.main-content-area {
-  margin-top: -30px; /* גורם לסליידר הראשון "לשבת" קצת על הוידאו */
-  position: relative;
-  z-index: 20;
-  padding: 0 20px;
-}
-
-
-
-/* מרווח בין סליידר לסליידר */
-.slider-section {
-  margin-bottom: 40px;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* --- עיצוב כותרות סליידרים --- */
-.slider-header-wrapper {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  margin-bottom: 15px;
-  cursor: pointer;
-}
-
-.slider-title {
-  color: #f1f1f1;
-  font-size: 24px;
-  margin: 0;
-}
-
-
-
-
-/* --- הגנה מפני חיתוך כרטיסיות (Overflow) --- */
-.slider-section {
-  margin-bottom: 40px;
-  /* מרווח למעלה ולמטה כדי לתת מקום לזום */
-  padding-top: 30px; 
-  padding-bottom: 30px;
-  /* מאפשר לכרטיסיות שגדלות להיות מוצגות מעבר לגבולות הסליידר */
-  overflow: visible; 
-}
-
-/* --- שיפור עיצוב ה-Hero Content --- */
-.hero-content {
-  position: absolute;
-  bottom: 15%; /* מיקום יחסי למטה */
-  left: 50px;
-  z-index: 3;
+.newsletter-input {
+  background-color: #2a2a2a;
   color: #fff;
-  max-width: 600px;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 15px; /* הכתב הגדל */
+  outline: none;
+  flex: 1;
+  height: 40px;
+  text-align: start;
+  box-sizing: border-box;
+  font-family: 'Assistant', sans-serif !important;
 }
 
-.hero-content h1 {
-  font-size: 3rem;
-  margin-bottom: 10px;
+.newsletter-input:focus {
+  border-color: #D4AF37;
 }
 
-.hero-buttons {
-  margin-top: 20px;
-}
-
-.hero-button-grow {
-  padding: 12px 30px;
-  font-size: 18px;
-  background: #D4AF37;
+.newsletter-button {
+  background-color: #D4AF37; 
+  color: #111;
+  font-weight: bold;
+  font-size: 15px; /* הכתב הגדל */
   border: none;
-  border-radius: 5px;
-  color: #000;
+  border-radius: 4px;
+  padding: 10px 20px;
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: background 0.2s ease;
+  height: 40px;
+  font-family: 'Assistant', sans-serif !important;
 }
 
-.hero-button-grow:hover {
+.newsletter-button:hover {
+  background-color: #C19B2F;
+}
+
+.newsletter-status {
+  color: #fff; 
+  font-size: 14px;
+  margin-top: 8px;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+/* קונטיינר הפוטר - צמצום פאדינג אנכי והחלת רספונסיביות */
+.footer-container {
+  max-width: 1450px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between; 
+  align-items: center;
+  padding: 10px 30px; /* פאדינג עליון ותחתון צומצם ל-10px */
+  gap: 20px;
+  flex-wrap: wrap; 
+  box-sizing: border-box;
+}
+
+/* קישורי הפוטר - הכתב הגדל */
+.footer-links {
+  display: flex;
+  gap: 25px;
+}
+
+.footer-links a {
+  color: #a0a0a0;
+  text-decoration: none;
+  font-size: 15px; /* הגדלת הכתב של הקישורים ל-15px */
+  font-weight: 500;
+  transition: color 0.2s ease;
+  font-family: 'Assistant', sans-serif !important;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+}
+
+/* אזור הקרדיט באמצע - הכתב הגדל */
+.footer-credits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px; /* הגדלת הכתב של ה"נבנה ע"י" ל-16px */
+  font-weight: 500;
+  color: #a0a0a0;
+  font-family: 'Assistant', sans-serif !important;
+}
+
+.credits-link {
+  display: flex;
+  align-items: center;
+  transition: transform 0.2s ease;
+}
+
+.credits-link:hover {
   transform: scale(1.05);
 }
 
-
-/* עטיפה לכותרת ולינק "הצג הכל" */
-.slider-header-wrapper {
-  display: flex;
-  justify-content: space-between; /* מפריד ביניהם */
-  align-items: center;
-  padding: 0 20px;
-  margin-bottom: 15px;
-  cursor: pointer;
+.credits-logo {
+  height: 18px; /* הגדלה קלה של הלוגו שיתאים לטקסט המוגדל */
+  width: auto;
+  object-fit: contain;
 }
 
-/* הכותרת הצהובה */
-.slider-title {
-  color: #D4AF37; /* צבע זהב/צהוב */
-  font-size: 24px;
-  margin: 0;
+/* זכויות יוצרים - הכתב הגדל */
+.footer-copyright {
+  color: #777;
+  font-size: 15px; /* הגדלת הכתב של זכויות היוצרים ל-15px */
+  font-weight: 400;
+  font-family: 'Assistant', sans-serif !important;
 }
 
+/* התאמה רספונסיבית מאוחדת ומדויקת למובייל */
+@media (max-width: 768px) {
+  .newsletter-wrapper {
+    width: calc(100% - 40px);
+    padding: 15px;
+  }
 
-/* עטיפה לכותרת ולינק "הצג הכל" */
-.slider-header-wrapper {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  margin-bottom: 15px;
-  cursor: pointer;
-}
-
-/* הכותרת הצהובה */
-.slider-title {
-  color: #D4AF37;
-  font-size: 24px;
-  margin: 0;
-}
-
-
-
-
-.slider-header-wrapper {
-  display: flex;
-  flex-direction: row-reverse; /* כדי שהכותרת תהיה מימין והקישור משמאל */
-  justify-content: flex-start; /* או space-between אם אתה רוצה שהם יתרחקו זה מזה */
-  align-items: center;
-  gap: 20px; /* המרחק בין הכותרת ל"הצג הכל" */
-  padding: 0 20px;
-  margin-bottom: 15px;
-  cursor: pointer;
-  direction: rtl;
-}
-
-.slider-title {
-  color: #D4AF37;
-  font-size: 24px;
-  margin: 0;
-  white-space: nowrap; /* מונע מהטקסט לרדת שורה */
-}
-
-
-
-/* עטיפת הכותרת - מסדרת את האלמנטים בשורה */
-.slider-header-wrapper {
-  display: flex;
-  flex-direction: row; /* כותרת מימין, לינק משמאל */
-  justify-content: flex-start; /* מצמיד הכל לימין */
-  align-items: baseline; /* מיישר לפי תחתית הכותרת */
-  padding: 0 20px;
-  margin-bottom: 15px;
-  cursor: pointer;
-  direction: rtl; /* שומר על עברית תקינה */
-}
-
-/* הכותרת הצהובה (בצד ימין) */
-.slider-title {
-  color: #D4AF37;
-  font-size: 24px;
-  margin: 0;
-  margin-left: 15px; /* ריווח בין הכותרת ללינק */
-}
-
-/* הקישור "הצג הכל" (יופיע משמאל לכותרת) */
-
-.slider-header-wrapper {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  /* שיניתי ל-flex-start כדי להצמיד למעלה */
-  align-items: flex-start; 
-  padding: 0 20px;
-  margin-bottom: 10px; /* הקטנתי קצת כדי לצמצם רווחים */
-  cursor: pointer;
-  direction: rtl;
-}
-
-.slider-title {
-  color: #D4AF37;
-  font-size: 24px;
-  margin: 0;
-  /* הקטנתי את ה-margin כדי להצמיד יותר את הלינק */
-  margin-left: 10px; 
-  margin-right: 20px;
-  line-height: 1;
-  margin-top: 20px;
-  margin-bottom: 15px; /* מוודא שהגובה של השורה לא "מושך" את הטקסט למטה */
-}
-
-.show-all-link {
-  color: #D4AF37;
-  font-size: 14px; /* הקטנתי מעט כדי שייראה יותר קליל */
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  white-space: nowrap;
-  /* הגדלת ה-padding למעלה כדי להרים אותו קצת יותר */
-margin-top: 25px; 
-  line-height: 1;
-}
-
-.slider-header-wrapper:hover .show-all-link {
-  opacity: 1;
-}
-
-/* הכותרת והקישור */
-.slider-header-wrapper {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: flex-start;
-  padding: 0 20px;
-  margin-bottom: 10px;
-  cursor: pointer;
-  direction: rtl;
-}
-
-
-
-/* הקישור עם אפקט הגליץ' */
-.show-all-link {
-  color: #D4AF37;
-  font-size: 14px;
-  margin-top: 25px; 
-
-  /* התחלה: שקוף ומוזז קצת ימינה */
-  opacity: 0;
-  transform: translateX(10px); 
+  .footer-container {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+    padding: 15px 20px; /* פאדינג מותאם למובייל */
+  }
   
-  /* הגדרת המעבר: גם שקיפות וגם תנועה */
-  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
-  
-  white-space: nowrap;
-  line-height: 1;
-}
+  .footer-links {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 15px;
+    order: 1;
+  }
 
-/* במעבר עכבר על הכותרת: מופיע ומחליק למקומו הטבעי */
-.slider-header-wrapper:hover .show-all-link {
-  opacity: 1;
-  transform: translateX(0); /* חוזר למיקום המקורי */
-}
-.slider-section {
-  margin-bottom: 5px; /* כאן אתה שולט במרחק. שנה ל-5px או 10px לרווח קטן יותר */
-  position: relative;
-  overflow: hidden; /* מבטיח שהתוכן לא יחרוג */
-}
-/* הגדל את ה-padding של הסליידר כדי לפנות מקום לגדילה */
-.slider-section {
-  margin-bottom: 15px;
-  padding: 20px 0; /* פדדינג למעלה ולמטה למניעת חיתוך */
-  overflow: visible; /* חשוב: מאפשר לכרטיסייה לגדול מעבר לגבולות */
-}
+  .footer-credits {
+    order: 2;
+  }
 
-/* וודא שהסליידר עצמו לא חותך תוכן */
-.slider-container { /* וודא שזה השם של המיכל של ה-Slider שלך */
-  overflow: visible;
-}
-
-/* בכרטיסייה עצמה - נוסיף margin קטן כדי שלא תיצמד לקצוות */
-.video-card, .podcast-card {
-  transition: transform 0.3s ease;
-  will-change: transform; /* עוזר לדפדפן לרנדר חלק יותר */
-}
-
-/* ב-Hover - תבטיח שהיא נשארת "מעל" הכל */
-.video-card:hover {
-  transform: scale(1.05); /* או הגודל שאתה משתמש בו ל-GROW */
-  z-index: 10;
-  position: relative;
-}ס
-/* הכרטיסייה המקורית */
-.video-card, .podcast-card {
-  transition: transform 0.3s ease-out;
-  transform: scale(1);
-  /* תוספת קריטית: הגנה על הכרטיסייה */
-  margin: 10px 0; 
-}
-
-/* אפקט הגדילה - השתמש ב-z-index גבוה */
-.video-card:hover, .podcast-card:hover {
-  transform: scale(1.1); /* גדילה מבוקרת */
-  z-index: 1000;
-  position: relative;
-  /* אפשר להוסיף צל כדי להדגיש את ה-Grow */
-  box-shadow: 0 8px 16px rgba(0,0,0,0.5);
-}
-.slider-section {
-  margin-bottom: 10px;
-  /* תוריד את ה-padding: 20px 0 ששמנו קודם */
-  padding: 0; 
-  /* תחזיר ל-hidden או אל תגדיר כלום (ברירת המחדל היא visible) */
-  overflow: visible; 
-}
-.slider-container, .swiper-container {
-  height: auto !important; /* מבטל את ההגבלה */
-  padding: 20px 0;        /* מוסיף מרווח נשימה למעלה ולמטה */
+  .footer-copyright {
+    order: 3;
+  }
 }

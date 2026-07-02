@@ -126,7 +126,8 @@ const Nav = () => {
 
   return (
     <>
-      <nav className="navbar">
+    <nav className={`navbar ${isScrolled ? 'scrolled' : 'transparent'}`}>
+      {/* <nav className="navbar"> */}
         
         {/* ימין: לוגו */}
         <div className="nav-right">
@@ -193,12 +194,13 @@ const Nav = () => {
           </div>
 
           {/* משתמש מחובר / התחברות - יישור מדויק מתחת לכפתור */}
-          <div 
+          {/* <div 
             className="nav-action-wrapper nav-user-container"
             onMouseEnter={() => setShowLogout(true)}
             onMouseLeave={() => setShowLogout(false)}
-          >
-            {user ? (
+            
+          > */}
+            {/* {user ? (
               <button className="login-btn">
                {user.displayName || 'משתמש'}
               </button>
@@ -206,7 +208,21 @@ const Nav = () => {
               <button className="login-btn" onClick={() => navigate('/')}>
                 {t('login')}
               </button>
-            )}
+            )} */}
+            <div 
+  className="nav-action-wrapper nav-user-container user-avatar-wrapper"
+  onMouseEnter={() => setShowLogout(true)}
+  onMouseLeave={() => setShowLogout(false)}
+>
+            {user ? (
+  <button className="user-avatar-btn">
+    {(user.displayName || 'מ').trim().charAt(0)}
+  </button>
+) : (
+  <button className="login-btn" onClick={() => navigate('/')}>
+    {t('login')}
+  </button>
+)}
             
             {user && showLogout && (
               <div className="user-dropdown-menu animated-dropdown">
@@ -281,25 +297,7 @@ const Nav = () => {
     </div>
   </div>
 )}
-      {/* {selectedVideo && (
-        <div className="video-modal-overlay animated-fade" onClick={() => setSelectedVideo(null)}>
-          <div className="video-modal-content animated-scale" onClick={(e) => e.stopPropagation()}>
-            <button className="video-modal-close-btn" onClick={() => setSelectedVideo(null)}>&times;</button>
-            <div className="video-modal-body">
-              <h2>{i18n.language === 'he' ? selectedVideo.titleHe || selectedVideo.titleEn : selectedVideo.titleEn || selectedVideo.titleHe}</h2>
-              <div className="video-player-container">
-  <iframe 
-    src={`${selectedVideo.videoUrl}${selectedVideo.videoUrl.includes('?') ? '&' : '?'}autoplay=1&mute=1`} 
-    title="Video Player" 
-    frameBorder="0" 
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-    allowFullScreen
-  ></iframe>
-</div>
-            </div>
-          </div>
-        </div>
-      )} */}
+      
     </>
   );
 };

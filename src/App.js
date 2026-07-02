@@ -145,9 +145,12 @@ import PodcastPlus from "./components/JS/PodcastPlus";
 import ProfileSelection from "./components/JS/ProfileSelection";
 import MyList from './components/JS/MyList';
 import SingleVideoTestPage from "./components/JS/singleVideoTestPage";
-import AddVideo from "./components/JS/AddVideo";
 import Kids from "./components/JS/Kids"
 import { useTranslation } from 'react-i18next';
+import AccessibilityWidget from './components/JS/AccessibilityWidget';
+import Privacy from './components/JS/Privacy'; // תתאימי את הנתיב למקום שבו שמרת
+import Accessibility from './components/JS/Accessibility';
+
 
 function App() {
   const { user } = useAuth();
@@ -203,14 +206,19 @@ function App() {
         <Route path="/profiles" element={<ProfileSelection />} />
         <Route path="/my-list" element={<MyList />} />
         <Route path="/singleVideoTestPage" element={<SingleVideoTestPage/>} />
-        <Route path="/add-video" element={<AddVideo />} />
         <Route path="/kids" element={<Kids />} />
+        <Route path="/privacy" element={<Privacy />} />
+  <Route path="/accessibility" element={<Accessibility />} />
+       
+
+
 
 
 
 
       </Routes>
       <Footer />
+       <AccessibilityWidget />
 
       {showLoginModal && !user && (
         <div

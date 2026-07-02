@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&display=swap');
+
+.legal-page {
+  background-color: #141414;
+  min-height: 100vh;
+  padding: 140px 20px 80px; /* מרווח עליון כדי לא להתנגש עם ה-navbar הקבוע */
+  box-sizing: border-box;
+  font-family: 'Assistant', sans-serif;
+  direction: rtl;
+}
+
+.legal-container {
+  max-width: 850px;
+  margin: 0 auto;
+  background-color: #1a1a1a;
+  border: 1px solid #2c2c2c;
+  border-radius: 14px;
+  padding: 40px 45px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+}
+
+.legal-title {
+  color: #D4AF37;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.legal-updated {
+  color: #888;
+  font-size: 14px;
+  margin: 0 0 30px;
+}
+
+.legal-section {
+  margin-bottom: 26px;
+}
+
+.legal-section h2 {
+  color: #D4AF37;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.legal-section p {
+  color: #ddd;
+  font-size: 16px;
+  line-height: 1.8;
+  margin: 0 0 10px;
+}
+
+.legal-list {
+  margin: 0;
+  padding-inline-start: 22px;
+  color: #ddd;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.legal-list li {
+  margin-bottom: 8px;
+}
+
+.legal-contact-list {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.legal-contact-list li {
+  padding: 6px 0;
+  color: #fff;
+  font-weight: 500;
+}
+
+.legal-note {
+  color: #999;
+  font-size: 14px;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .legal-page {
+    padding: 110px 12px 60px;
+  }
+  .legal-container {
+    padding: 26px 20px;
+  }
+  .legal-title {
+    font-size: 26px;
+  }
+}

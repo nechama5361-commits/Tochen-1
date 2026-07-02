@@ -5,6 +5,14 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 const resources = {
   he: {
     translation: {
+      "coming_soon_message": "תוכן חדש בדרך...",
+  "no_content_available": "אין תוכן זמין כרגע",
+      "Click_for_details":"לחץ לפרטים",
+      "views_label":"צופים",
+      "lang_hebrew": "עברית",
+  "lang_english": "אנגלית",
+  "lang_yiddish": "אידיש",
+      "episodes_count":"פרקים",
       "kids":"ילדים",
       "coming_soon":"עולה בקרוב",
       "built_by":"נבנה באמצעות",
@@ -103,6 +111,14 @@ const resources = {
   },
   en: {
     translation: {
+       "coming_soon_message": "New content coming soon...",
+  "no_content_available": "No content available right now",
+      "Click_for_details":"Click for details",
+      "views_label":"views",
+      "lang_hebrew": "Hebrew",
+  "lang_english": "English",
+  "lang_yiddish": "yiddish",
+      "episodes_count":"episodes",
       "kids":"kids",
       "coming_soon":"Coming soon",
       "built_by":"built by",

@@ -15,8 +15,6 @@
   align-items: center !important;
   
   /* אלו השורות שאחראיות על הרקע */
-  background-color: #fef6f6 !important; 
-  opacity: 1 !important;
   
   z-index: 1000 !important;
   padding: 0 1.5% !important; 
@@ -25,9 +23,7 @@
 }
 
 /* ביטול השקיפות של הקלאסים הדינמיים אם הם לא צריכים להיות שקופים */
-.navbar.transparent {
-  background-color: #d85f5f !important; 
-}
+
 
 /* .navbar {
   position: fixed;
@@ -216,7 +212,7 @@ body[dir="ltr"] .mini-search-dropdown { left: 0; right: auto; }
   display: flex; align-items: center; justify-content: center; transition: all 0.25s ease;
   
 }
-.phone-custom-yellow-btn:hover { background-color: rgba(255, 204, 0, 0.15); }
+.phone-custom-yellow-btn:hover { background-color: #D4AF37;color: #484747;}
 
 .phone-button-container {
   padding-bottom: 15px;
@@ -227,7 +223,7 @@ body[dir="ltr"] .mini-search-dropdown { left: 0; right: auto; }
 .phone-number-tooltip {
   position: absolute;
   top: 100%; 
-  left: 50%;
+  left: 100%;
   transform: translateX(-50%);
   background-color: #1a1a1a;
   
@@ -374,18 +370,11 @@ body[dir="ltr"] .user-dropdown-menu {
   display: block;
   white-space: nowrap;
 }
-.navbar {
-  /* ... שאר הקוד ... */
-  background-color: #282828 !important; 
-  /* הוסף את השורה הבאה לוודא שאין שקיפות */
-  opacity: 1 !important; 
-}
+
 .navbar,
 .navbar.transparent,
 .navbar.scrolled {
-    background: #484747 !important;
-    background-color: #484747 !important;
-    opacity: 1 !important;
+  
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
@@ -441,3 +430,225 @@ body[dir="ltr"] .user-dropdown-menu {
   z-index: 10000;
   transition: background 0.3s;
 }
+
+
+
+
+/* ===================================================
+   השלמות LTR ל-Navbar
+   =================================================== */
+
+/* --- חלונית הטלפון --- */
+/* כיום: left: 100%; transform: translateX(-50%) -> ממורכז סביב הכפתור.
+   באנגלית, מכיוון שכל הסרגל הפוך (row-reverse), נצמיד לצד ימין באותה לוגיקה */
+body[dir="ltr"] .phone-number-tooltip {
+  left: auto;
+  right: 100%;
+  transform: translateX(50%);
+}
+body[dir="ltr"] .phone-number-tooltip.animated-dropdown {
+  animation: fastPopUpPhoneLTR 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes fastPopUpPhoneLTR {
+  from { opacity: 0; transform: translateX(50%) translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateX(50%) translateY(0) scale(1); }
+}
+
+/* --- כפתור X של מודאל הוידאו (Nav) --- */
+body[dir="ltr"] .video-modal-close-btn {
+  left: auto;
+  right: 15px;
+}
+
+body[dir="ltr"] .close-video-btn {
+  right: auto;
+  left: 20px;
+}
+
+/* --- רספונסיביות --- */
+@media (max-width: 550px) {
+  body[dir="ltr"] .mini-search-dropdown {
+    left: 0;
+    right: auto;
+  }
+}
+/* --- חלונית הטלפון - LTR --- */
+/* מבטלים את המרכוז ומצמידים לקצה השמאלי של הכפתור,
+   כך שהחלונית "נפתחת" ימינה אל תוך המסך ולא נחתכת */
+body[dir="ltr"] .phone-number-tooltip {
+  left: 0;
+  right: auto;
+  transform: none;
+}
+
+body[dir="ltr"] .phone-number-tooltip.animated-dropdown {
+  animation: fastPopUpPhoneLTR 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fastPopUpPhoneLTR {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+
+
+
+.navbar {
+  height: 100px !important;   /* היה 85px - שנה לגובה הרצוי */
+}
+
+.nav-logo-img {
+  height: 80px;   /* היה 65px - צריך לגדול יחסית לגובה החדש */
+}
+@media (max-width: 550px) {
+  .navbar { 
+    height: 90px; /* היה 75px */
+  } 
+  .nav-logo-img { 
+    height: 60px; /* היה 45px */
+  }
+}
+/* --- לוגו --- */
+.nav-logo-img {
+  height: 82px;   /* היה 65px */
+}
+
+/* --- טקסטים בתפריט ובכפתורים --- */
+.nav-links a,
+.login-btn,
+.lang-select-btn,
+.dropdown-item,
+.mini-search-input,
+.mini-result-title,
+.mini-no-results {
+  font-size: 20px !important;   /* היה 18px */
+}
+
+/* --- מרווח בין פריטי התפריט --- */
+.nav-links {
+  gap: 42px;   /* היה 35px */
+}
+
+/* --- כפתורי login/lang --- */
+.login-btn, .lang-select-btn {
+  padding: 10px 24px;   /* היה 8px 20px */
+}
+.lang-select-btn {
+  min-width: 90px;   /* היה 75px */
+}
+
+/* --- כפתור טלפון --- */
+.phone-custom-yellow-btn {
+  width: 52px;    /* היה 45px */
+  height: 50px;   /* היה 43px */
+}
+.phone-custom-yellow-btn svg {
+  width: 24px;    /* היה 20px (ברירת מחדל SVG) */
+  height: 24px;
+}
+
+/* --- אייקון חיפוש --- */
+.search-toggle-btn svg {
+  width: 28px;   /* היה 24px */
+  height: 28px;
+}
+.user-avatar-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #D4AF37;
+  color: #484747 !important;
+  font-family: 'Assistant', sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  border: 2px solid rgba(212, 175, 55, 0.6);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+  text-transform: uppercase;
+}
+
+.user-avatar-btn:hover {
+  background-color: #fff;
+  border-color: #fff;
+}
+.user-avatar-btn:hover {
+  background-color: transparent;
+  border-color: #D4AF37;
+  color: #D4AF37;
+}
+.nav-user-container .user-dropdown-menu {
+  left: 50% !important;
+  right: auto !important;
+  margin: 0 !important;
+  width: max-content !important;
+  min-width: 140px;
+  transform: translateX(-50%) !important;
+}
+.user-avatar-btn {
+  color: #484747 !important;
+  transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.user-avatar-btn:hover {
+  background-color: transparent;
+  border-color: #D4AF37;
+  color: #D4AF37 !important;
+}
+
+
+.navbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 85px !important;
+
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+
+  background-color: transparent !important;
+  transition: background-color 0.3s ease !important;
+
+  z-index: 1000 !important;
+  padding: 0 1.5% !important;
+  box-sizing: border-box !important;
+  border: none !important;
+}
+
+.navbar.scrolled {
+  background-color: #282828 !important;
+}
+/* מרווח גדול יותר בין הטקסט לפס הלבן - רק לילדים ופלוס */
+.premium-nav-item.coming-soon a::after {
+  bottom: -8px; /* אפשר לשחק עם הערך - ככל שיותר שלילי, הפס יתרחק יותר מהטקסט */
+}
+/* 1. הזזת הלוגו יותר לכיוון ימין */
+.nav-logo-link {
+  margin-inline-start: -40px;
+}
+
+.mini-search-dropdown {
+  left: calc(50%) !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  margin-top: 20px !important;
+}
+
+
+/* 4. מקום נוסף לפריט כדי שהפס לא ייחתך למטה */
+.premium-nav-item.coming-soon {
+  padding-bottom: 8px;
+}
+.user-dropdown-menu {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: max-content !important;
+}
+/* 1. הזזת הלוגו - גמיש לפי רוחב המסך */

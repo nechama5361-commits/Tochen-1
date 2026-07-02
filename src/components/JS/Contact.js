@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import '../CSS/Contact.css';
 import { useTranslation } from 'react-i18next';
 import emailjs from '@emailjs/browser';
 
 const Contact = () => {
   const { t, i18n } = useTranslation();
+  const form = useRef();
   const socialLinks = [
     { name: 'Instagram', class: 'instagram', icon: 'fa-instagram', url: 'https://www.instagram.com/tochenechad/' },
     { name: 'Telegram', class: 'telegram', icon: 'fa-telegram', url: 'https://t.me/tochenehlchad' },
@@ -20,18 +21,15 @@ const Contact = () => {
   const handleSubmit = (e) => {
   e.preventDefault();
 
-  emailjs.sendForm(
-    'YOUR_SERVICE_ID',
-    'YOUR_TEMPLATE_ID',
-    e.target,
-    'YOUR_PUBLIC_KEY'
-  )
-  .then(() => {
-    console.log('נשלח בהצלחה. העולם ממשיך להתקיים כרגיל.');
-  })
-  .catch((err) => {
-    console.log('נכשל. כנראה משהו פשוט מדי עשה בעיות:', err);
-  });
+  emailjs.sendForm('service_2biviuk', 'template_17kowjq', form.current, '24s3HKyBk7bbYTamY')
+    .then(() => {
+      alert('ההודעה נשלחה בהצלחה!');
+      form.current.reset();
+    })
+    .catch((error) => {
+      console.log('שגיאה בשליחה:', error);
+      alert('שגיאה בשליחה, נסה שוב.');
+    });
 };
   return (
     // הוספת הקלאס rtl או ltr באופן דינמי
@@ -72,7 +70,7 @@ const Contact = () => {
             </svg>
           </div>
           <h3>{t('contact_page.email_card_title')}</h3>
-          <p className="card-link-text">e023131400@gmail.com
+          <p className="card-link-text">t023131400@gmail.com
 </p>
           <p className="card-subtext">{t('contact_page.email_card_note')}</p>
         </div>
@@ -94,18 +92,30 @@ const Contact = () => {
       <div className="contact-main-grid">
         
         {/* Form Container */}
-        <div className="form-container">
+        <form ref={form} onSubmit={handleSubmit}>
+    <div className="input-group">
+        <div className="field">
+            <label>{t('contact_page.input_name_placeholder')}</label>
+            <input type="text" name="name" placeholder={t('contact_page.input_name_placeholder')} required />
+        </div>
+        <div className="field">
+            <label>{t('contact_page.input_phone_placeholder')}</label>
+            <input type="text" name="phone" placeholder="050-000000" />
+        </div>
+    </div>
+
+    <label>{t('contact_page.input_email_placeholder')}</label>
+    <input type="email" name="email" placeholder="your@gmail.com" required />
+
+    <label>{t('contact_page.input_message_placeholder')}</label>
+    <textarea name="message" placeholder={t('contact_page.input_message_placeholder')} required></textarea>
+
+    <button type="submit" className="form-submit-btn">{t('contact_page.submit_form_button')}</button>
+</form>
+        {/* <div className="form-container">
           <h2>{t('contact_page.form_header_text')}</h2>
           <form onSubmit={handleSubmit}>
-            {/* <label>{t('contact_page.inquiry_subject_label')}</label> */}
-            {/* <div className="topic-selector">
-              {['subscription', 'suggestion', 'tech_issue', 'feedback', 'collab', 'other'].map((key) => (
-                <button key={key} type="button" className="topic-btn">
-                  {t(`contact_page.inquiry_options.${key}`)}
-                </button>
-              ))}
-            </div> */}
-
+           
             <div className="input-group">
               <div className="field">
                 <label>{t('contact_page.input_name_placeholder')}</label>
@@ -125,7 +135,7 @@ const Contact = () => {
 
             <button type="submit" className="form-submit-btn">{t('contact_page.submit_form_button')}</button>
           </form>
-        </div>
+        </div> */}
 
         {/* Side Panels */}
         <div className="side-panels">

@@ -13,7 +13,7 @@
 }
 
 .podcasts-row {
-  margin-bottom: 45px;
+  margin-bottom: 10px;
 }
 
 /* HEADER ROW */
@@ -154,4 +154,10 @@
   .podcasts-row-header h2 {
     font-size: 20px;
   }
+}
+
+/* כפתור סגירת מודאל הוידאו - מראה ב-LTR */
+body[dir="ltr"] .close-modal {
+  right: auto;
+  left: 0;
 }

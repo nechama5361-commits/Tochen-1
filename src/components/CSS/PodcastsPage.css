@@ -527,3 +527,81 @@
   opacity: 1;
   visibility: visible;
 }
+
+
+/* ===================================================
+   גרסה אנגלית (LTR) - PodcastPage
+   =================================================== */
+
+body[dir="ltr"] .podcast-page-wrapper {
+  direction: ltr;
+}
+
+body[dir="ltr"] .podcast-rating-wrapper {
+  direction: ltr;
+}
+
+/* כיוון החץ בקישור "חזרה" */
+body[dir="ltr"] .back-link-text:hover {
+  transform: translateX(3px);
+}
+
+/* טקסט הפרק - באנגלית מתיישר לשמאל */
+body[dir="ltr"] .episode-info {
+  text-align: left;
+}
+
+/* כפתור סגירת מודאל הוידאו */
+body[dir="ltr"] .close-modal {
+  right: auto;
+  left: 0;
+}
+
+/* כפתור סגירת מודאל התיאור - הופך לצד הנגדי */
+body[dir="ltr"] .close-desc-modal {
+  left: auto;
+  right: 20px;
+}
+
+body[dir="ltr"] .desc-modal-title {
+  padding-left: 0;
+  padding-right: 20px;
+}
+
+body[dir="ltr"] .desc-modal-divider {
+  background: linear-gradient(270deg, #D4AF37 0%, transparent 100%);
+}
+
+/* הטולטיפ של "הוסף למועדפים" - נשאר ממורכז, אין צורך בשינוי */
+
+/* תצוגת הצפיות - ה-span ממוקם לפי left, נשאר תקין כי זה ממורכז ב-container עצמאי */
+/* תיקון מרחק בין האייקונים לתמונה - LTR */
+body[dir="ltr"] .episode-actions-vertical {
+  margin-inline-end: 0;
+  margin-inline-start: 0;
+}
+html[dir="ltr"] .episode-actions-vertical {
+  margin-inline-end: 0;
+  margin-inline-start: 5px;
+}
+
+.views-display span {
+  position: absolute;
+  left: calc(50% + 16px);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.podcast-main-img-skeleton {
+  width: 100%;
+  aspect-ratio: 16 / 9; /* אותו יחס שהתמונה הסופית תהיה בו, כדי שלא יהיה קפיצה בגובה */
+  border-radius: 15px;
+  background: linear-gradient(90deg, #3a3a3a 25%, #4a4a4a 50%, #3a3a3a 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

@@ -3,5 +3,3 @@ function getLocalizedField(data, field, language) {
   return data[field + "En"]; // אנגלית כברירת מחדל
 }
 
-// דוגמה לשימוש:
-// const videoTitle = getLocalizedField(videoData, 'title', 'hebrew');

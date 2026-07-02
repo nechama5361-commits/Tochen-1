@@ -1,10 +1,9 @@
-
-
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../CSS/Footer.css';
 import { useTranslation } from 'react-i18next';
 import logo from '../../images/Vonelo.png';
+
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
