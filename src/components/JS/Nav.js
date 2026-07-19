@@ -1,3 +1,6 @@
+
+
+
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signOut, onAuthStateChanged, getAuth } from 'firebase/auth'; 
@@ -9,9 +12,26 @@ import '../CSS/Navbar.css';
 import logoImg from '../../images/Logo.png';
 import VideoPlayer from '../JS/VideoPlayer';
 
+// --- קבועים: אילו קטגוריות נשארות "בקרוב" (לפי שם, לא לפי מיקום) ---
+const COMING_SOON_NAMES = ['פודקאסט פלוס', 'Podcast Plus', 'ילדים', 'Kids'];
+const isComingSoon = (cat) =>
+  COMING_SOON_NAMES.includes(cat.nameHe) || COMING_SOON_NAMES.includes(cat.nameEn);
 
-const Nav = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
+// --- מיפוי: קטגוריות שצריכות לנווט לעמוד ייעודי במקום לעמוד קטגוריה גנרי ---
+// המפתח הוא ה-Document ID של הקטגוריה ב-Firestore, הערך הוא הנתיב הרצוי
+const CATEGORY_ROUTE_OVERRIDES = {
+  'of2gAlPDk2pnp7vZespY': '/podcasts', // קטגוריית "פודקאסטים"
+};
+
+const getCategoryLink = (cat) => {
+  if (isComingSoon(cat)) return '';
+  return CATEGORY_ROUTE_OVERRIDES[cat.id] || `/category/${cat.id}`;
+};
+
+const CATEGORIES_CACHE_KEY = 'nav_categories_cache_v1';
+
+const Nav = ({ onLoginClick }) => {
+    const [isScrolled, setIsScrolled] = useState(false);
   const [user, setUser] = useState(null);
   const [showLogout, setShowLogout] = useState(false);
   const navigate = useNavigate();
@@ -28,6 +48,7 @@ const Nav = () => {
   const searchRef = useRef(null);
   const auth = getAuth(); 
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [categories, setCategories] = useState([]);
 
   useEffect(() => {
     const fetchItemsForSearch = async () => {
@@ -43,6 +64,33 @@ const Nav = () => {
       }
     };
     fetchItemsForSearch();
+  }, []);
+
+  useEffect(() => {
+    // 1. טעינה מיידית מקאש מקומי (אם קיים) - מונע קפיצה/ריקנות בפתיחת העמוד
+    try {
+      const cached = localStorage.getItem(CATEGORIES_CACHE_KEY);
+      if (cached) {
+        setCategories(JSON.parse(cached));
+      }
+    } catch (e) {
+      console.error('Error reading categories cache', e);
+    }
+
+    // 2. משיכה עדכנית מה-DB ברקע, ועדכון הקאש
+    const fetchCategories = async () => {
+      try {
+        const snap = await getDocs(collection(db, 'categories'));
+        const cats = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+        setCategories(cats);
+        localStorage.setItem(CATEGORIES_CACHE_KEY, JSON.stringify(cats));
+      } catch (e) {
+        console.error('Error fetching categories', e);
+      }
+    };
+    fetchCategories();
   }, []);
 
   const handleSearch = (query) => {
@@ -132,18 +180,32 @@ const Nav = () => {
         {/* ימין: לוגו */}
         <div className="nav-right">
           <Link to="/" className="nav-logo-link">
-            <img src={logoImg} alt="Logo" className="nav-logo-img" />
+            {/* <img src={logoImg} alt="Logo" className="nav-logo-img" /> */}
           </Link>
         </div>
 
-        {/* מרכז: תפריט ניווט עם גודל אותיות תואם */}
+        {/* מרכז: תפריט ניווט */}
         <div className="nav-center">
           <ul className="nav-links">
-            <li className="premium-nav-item"><Link to="/podcasts">{t('podcasts')}</Link></li>
-            <li className="premium-nav-item coming-soon"><Link to="">{t('plus')}</Link></li>
-  <li className="premium-nav-item coming-soon"><Link to="">{t('kids')}</Link></li>
-            <li className="premium-nav-item"><Link to="/contact">{t('contact')}</Link></li>
 
+            <li className="premium-nav-item">
+              <Link to="/">{t('home')}</Link>
+            </li>
+
+            {categories.map((cat) => {
+              const comingSoon = isComingSoon(cat);
+              return (
+                <li key={cat.id} className={`premium-nav-item ${comingSoon ? 'coming-soon' : ''}`}>
+                  <Link to={getCategoryLink(cat)}>
+                    {i18n.language === 'en' ? (cat.nameEn || cat.nameHe) : cat.nameHe}
+                  </Link>
+                </li>
+              );
+            })}
+
+            <li className="premium-nav-item">
+              <Link to="/contact">{t('contact')}</Link>
+            </li>
 
           </ul>
         </div>
@@ -193,36 +255,27 @@ const Nav = () => {
             )}
           </div>
 
-          {/* משתמש מחובר / התחברות - יישור מדויק מתחת לכפתור */}
-          {/* <div 
-            className="nav-action-wrapper nav-user-container"
+          {/* משתמש מחובר / התחברות */}
+          <div 
+            className="nav-action-wrapper nav-user-container user-avatar-wrapper"
             onMouseEnter={() => setShowLogout(true)}
             onMouseLeave={() => setShowLogout(false)}
-            
-          > */}
-            {/* {user ? (
-              <button className="login-btn">
-               {user.displayName || 'משתמש'}
+          >
+            {user ? (
+              <button className="user-avatar-btn">
+                {(user.displayName || 'מ').trim().charAt(0)}
               </button>
             ) : (
-              <button className="login-btn" onClick={() => navigate('/')}>
-                {t('login')}
-              </button>
-            )} */}
-            <div 
-  className="nav-action-wrapper nav-user-container user-avatar-wrapper"
-  onMouseEnter={() => setShowLogout(true)}
-  onMouseLeave={() => setShowLogout(false)}
+              <button
+  className="login-btn"
+  onClick={() => (onLoginClick ? onLoginClick() : navigate('/'))}
 >
-            {user ? (
-  <button className="user-avatar-btn">
-    {(user.displayName || 'מ').trim().charAt(0)}
-  </button>
-) : (
-  <button className="login-btn" onClick={() => navigate('/')}>
-    {t('login')}
-  </button>
-)}
+  {t('login')}
+</button>
+              // <button className="login-btn" onClick={() => navigate('/')}>
+              //   {t('login')}
+              // </button>
+            )}
             
             {user && showLogout && (
               <div className="user-dropdown-menu animated-dropdown">
@@ -235,7 +288,7 @@ const Nav = () => {
             )}
           </div>
 
-          {/* בחירת שפות - יישור מדויק ברוחב הכפתור ומתחתיו */}
+          {/* בחירת שפות */}
           <div 
             className="nav-action-wrapper nav-user-container"
             onMouseEnter={() => setShowLangMenu(true)}
@@ -254,7 +307,7 @@ const Nav = () => {
             )}
           </div>
 
-          {/* כפתור טלפון - חלונית בדיוק מתחת לאייקון */}
+{/*          
           <div 
             className="nav-action-wrapper phone-button-container"
             onMouseEnter={() => setShowPhoneTooltip(true)}
@@ -271,32 +324,29 @@ const Nav = () => {
             {showPhoneTooltip && (
               <div className="phone-number-tooltip animated-dropdown">02-3766400</div>
             )}
-          </div>
+          </div> */}
 
         </div>
       </nav>
 
       {/* מודאל וידאו */}
-      {/* מודאל וידאו מעודכן */}
-{/* מודאל וידאו מעודכן */}
-{selectedVideo && (
-  <div className="video-modal-overlay animated-fade" onClick={() => setSelectedVideo(null)}>
-    <div className="video-modal-content animated-scale" onClick={(e) => e.stopPropagation()}>
-      
-      {/* תיקון: שינינו את הפונקציה ב-onClick ל-setSelectedVideo(null)
-         כדי שיסגור את המודאל בדיוק כמו שה-Overlay עושה.
-      */}
-      <button className="close-video-btn" onClick={() => setSelectedVideo(null)}>✕</button>
-      
-      <VideoPlayer 
-        url={selectedVideo.videoUrl} 
-        title={i18n.language === 'he' ? selectedVideo.titleHe || selectedVideo.titleEn : selectedVideo.titleEn || selectedVideo.titleHe} 
-        videoId={selectedVideo.id} 
-        onClose={() => setSelectedVideo(null)} 
-      />
-    </div>
-  </div>
-)}
+      {selectedVideo && (
+        <div className="video-modal-overlay animated-fade" onClick={() => setSelectedVideo(null)}>
+          <div className="video-modal-content animated-scale" onClick={(e) => e.stopPropagation()}>
+            
+            {/* <button className="close-video-btn" onClick={() => setSelectedVideo(null)}>✕</button> */}
+            
+            <VideoPlayer 
+  url={selectedVideo.videoUrl} 
+  title={i18n.language === 'he' ? selectedVideo.titleHe || selectedVideo.titleEn : selectedVideo.titleEn || selectedVideo.titleHe} 
+  videoId={selectedVideo.id} 
+  user={user}
+  profileId={localStorage.getItem('activeProfileId')}
+  onClose={() => setSelectedVideo(null)} 
+/>
+          </div>
+        </div>
+      )}
       
     </>
   );

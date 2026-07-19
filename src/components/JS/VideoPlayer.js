@@ -1,13 +1,22 @@
 
+
+
+
+
+
+
+
+
+
+
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
-import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { doc, updateDoc, arrayUnion, getDoc, increment } from 'firebase/firestore';import { db } from '../../firebase';
 import { FaPlay, FaPause, FaVolumeUp, FaExpand, FaCompress } from 'react-icons/fa';
 import { MdForward10, MdReplay10 } from 'react-icons/md';
 import { FaCog } from 'react-icons/fa';
 
-const VideoPlayer = ({ url, title, videoId, user, profileId }) => {
+const VideoPlayer = ({ url, title, videoId, user, profileId, onClose }) => {
   const videoRef = useRef(null);
   const containerRef = useRef(null);
   const volumeSliderRef = useRef(null);
@@ -22,6 +31,7 @@ const VideoPlayer = ({ url, title, videoId, user, profileId }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [showSpeed, setShowSpeed] = useState(false);
 const [playbackRate, setPlaybackRate] = useState(1);
+const [isLoading, setIsLoading] = useState(true);
 
   const togglePlay = useCallback(() => {
     if (videoRef.current) {
@@ -34,11 +44,53 @@ const [playbackRate, setPlaybackRate] = useState(1);
       }
     }
   }, []);
+  useEffect(() => {
+  if (!videoId) return;
+
+  const incrementViews = async () => {
+    try {
+      const videoDocRef = doc(db, 'videos', videoId);
+      await updateDoc(videoDocRef, {
+        views: increment(1)   // <-- שינוי מ-viewsCount ל-views
+      });
+    } catch (e) {
+      console.error("Error incrementing views count", e);
+    }
+  };
+
+  incrementViews();
+}, [videoId]);
+  useEffect(() => {
+  if (!user || !profileId || !videoId) return;
+
+  const updateRecentlyViewed = async () => {
+    try {
+      const profileRef = doc(db, `users/${user.uid}/profiles/${profileId}`);
+      const snap = await getDoc(profileRef);
+      if (!snap.exists()) return;
+
+      let ids = snap.data().recentlyViewed || [];
+
+      // מסירים כפילות אם כבר קיים, כדי שהוא יעלה לראש הרשימה
+      ids = ids.filter(id => id !== videoId);
+
+      // מוסיפים בהתחלה, שומרים רק 20 אחרונים
+      ids = [videoId, ...ids].slice(0, 20);
+
+      await updateDoc(profileRef, { recentlyViewed: ids });
+    } catch (e) {
+      console.error("Error updating recently viewed", e);
+    }
+  };
+
+  updateRecentlyViewed();
+}, [videoId, user, profileId]);
 
   useEffect(() => {
     let hls;
     const video = videoRef.current;
     if (!video || !url) return;
+    setIsLoading(true);
     if (Hls.isSupported()) {
       hls = new Hls();
       hls.loadSource(url);
@@ -57,9 +109,25 @@ const [playbackRate, setPlaybackRate] = useState(1);
       }
     };
 
+    const handleWaiting = () => setIsLoading(true);
+    const handleCanPlay = () => setIsLoading(false);
+    const handlePlaying = () => setIsLoading(false);
+    const handleLoadedData = () => setIsLoading(false);
+
     video.addEventListener('timeupdate', updateProgress);
     video.addEventListener('loadedmetadata', () => setDuration(video.duration));
-    return () => { hls?.destroy(); video.removeEventListener('timeupdate', updateProgress); };
+    video.addEventListener('waiting', handleWaiting);
+    video.addEventListener('canplay', handleCanPlay);
+    video.addEventListener('playing', handlePlaying);
+    video.addEventListener('loadeddata', handleLoadedData);
+    return () => {
+      hls?.destroy();
+      video.removeEventListener('timeupdate', updateProgress);
+      video.removeEventListener('waiting', handleWaiting);
+      video.removeEventListener('canplay', handleCanPlay);
+      video.removeEventListener('playing', handlePlaying);
+      video.removeEventListener('loadeddata', handleLoadedData);
+    };
   }, [url]);
 
   // const handleTimelineChange = (clientX) => {
@@ -97,9 +165,61 @@ const [playbackRate, setPlaybackRate] = useState(1);
   };
 
   return (
-    <div ref={containerRef} style={{ width: '100%', maxWidth: '1100px', background: '#000', borderRadius: '16px', overflow: 'hidden', position: 'relative', margin: 'auto', aspectRatio: '16/9' }}>
-      <video ref={videoRef} playsInline style={{ width: '100%', height: '100%', cursor: 'pointer' }} onClick={togglePlay} />
-      
+    <div ref={containerRef} style={{ width: '100%', height: '100%', background: '#000', borderRadius: '16px', overflow: 'hidden', position: 'relative' }}>
+    {/* <div ref={containerRef} style={{ width: '100%', height: '100%', background: '#000', overflow: 'hidden', position: 'relative' }}> */}
+     {/* <div ref={containerRef} style={{ width: '100%', maxWidth: '1300px', background: '#000', borderRadius: '16px', overflow: 'hidden', position: 'relative', margin: 'auto', aspectRatio: '16/9' }}> */}
+     {/* <div ref={containerRef} style={{ width: '100%', maxWidth: '1100px', background: '#000', borderRadius: '16px', overflow: 'hidden', position: 'relative', margin: 'auto', aspectRatio: '16/9' }}> */}
+      <style>{`
+        @keyframes vp-spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+      `}</style>
+      <video ref={videoRef} playsInline style={{ width: '100%', height: '100%', cursor: 'pointer', objectFit: 'cover' }} onClick={togglePlay} />
+      {/* <video ref={videoRef} playsInline style={{ width: '100%', height: '100%', cursor: 'pointer' }} onClick={togglePlay} /> */}
+
+      {/* כפתור סגירה - חי בתוך ה-VideoPlayer עצמו, כך שהוא תמיד יושב בדיוק בפינה של הסרטון, בלי קשר לגודל של המודל החיצוני */}
+      {onClose && (
+        <button
+  className="vp-close-btn"
+  onClick={(e) => { e.stopPropagation(); onClose(); }}
+  style={{
+    position: 'absolute',
+    top: '4px',
+    right: '4px',
+    background: 'transparent',
+    border: 'none',
+    color: 'white',
+    fontSize: '22px',
+    width: '36px',
+    height: '36px',
+    borderRadius: '50%',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 300,
+    lineHeight: 1,
+    padding: 0,
+  }}
+>
+  ✕
+</button>
+      )}
+
+      {isLoading && (
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200, pointerEvents: 'none' }}>
+          <div style={{
+            width: '56px',
+            height: '56px',
+            borderRadius: '50%',
+            border: '5px solid rgba(255,255,255,0.25)',
+            borderTopColor: '#FFD700',
+            animation: 'vp-spin 0.9s linear infinite'
+          }} />
+        </div>
+      )}
+
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '20px', background: 'linear-gradient(transparent, rgba(0,0,0,0.8))', zIndex: 100 }}>
         
         {/* פס התקדמות צהוב ודק */}
@@ -171,24 +291,6 @@ const [playbackRate, setPlaybackRate] = useState(1);
 >
   {playbackRate}x
 </button>
-     {/* <button
-  onClick={() => setShowSpeed(!showSpeed)}
-  style={{
-    all: 'unset',
-    cursor: 'pointer',
-    color: '#fff',
-    fontSize: '14px',
-    fontWeight: '500',
-    fontFamily: 'inherit',
-    minWidth: '32px',
-    textAlign: 'center',
-    opacity: 0.9,
-    transition: 'opacity .2s'
-    
-  }}
->
-  {playbackRate}x
-</button> */}
 
       {showSpeed && (
   <div
@@ -229,17 +331,6 @@ const [playbackRate, setPlaybackRate] = useState(1);
 )}
     </div>
 
-    {/* <span
-      style={{
-        fontSize: '17px',
-        fontFamily: 'monospace',
-        marginTop: '10'
-        
-        
-      }}
-    >
-      {formatTime(currentTime)} / {formatTime(duration)}
-    </span> */}
     <span
   style={{
     fontSize: '14px',
@@ -315,25 +406,6 @@ const [playbackRate, setPlaybackRate] = useState(1);
     </div>
   )}
 </div>
-            {/* <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button onClick={() => setShowVolume(!showVolume)} style={{ all: 'unset', cursor: 'pointer', display: 'flex' }}><FaVolumeUp /></button>
-              {showVolume && (
-                <div ref={volumeSliderRef} onMouseDown={(e) => {
-                    const update = (x) => {
-                        const rect = volumeSliderRef.current.getBoundingClientRect();
-                        const v = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
-                        setVolume(v); videoRef.current.volume = v;
-                    };
-                    update(e.clientX);
-                    const move = (e) => update(e.clientX);
-                    const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
-                    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
-                }} style={{ width: '80px', height: '4px', background: '#555', borderRadius: '2px', position: 'relative', cursor: 'pointer' }}>
-                  <div style={{ height: '100%', width: `${volume * 100}%`, background: '#FFD700', borderRadius: '2px' }} />
-                  <div style={{ position: 'absolute', top: '-4px', left: `${volume * 100}%`, width: '12px', height: '12px', background: '#FFD700', borderRadius: '50%', transform: 'translateX(-50%)', pointerEvents: 'none' }} />
-                </div>
-              )}
-            </div> */}
             <button onClick={() => videoRef.current.currentTime -= 10} style={{ all: 'unset', cursor: 'pointer', fontSize: '32px' }}><MdReplay10 /></button>
             <button onClick={() => videoRef.current.currentTime += 10} style={{ all: 'unset', cursor: 'pointer', fontSize: '32px' }}><MdForward10 /></button>
             <button onClick={togglePlay} style={{ all: 'unset', cursor: 'pointer' }}>{isPlaying ? <FaPause /> : <FaPlay />}</button>

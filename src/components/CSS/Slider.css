@@ -207,7 +207,6 @@
 .prev-btn {
     right: 0;
     /* עיגול הפינות הימניות: למעלה-ימין ולמטה-ימין */
-    border-radius: 0 16px 16px 0;
     /* שינוי ה-gradient כדי שייראה טוב יותר עם הפינות המעוגלות (אופציונלי) */
     /* background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%); */
 }
@@ -216,7 +215,6 @@
 .next-btn {
     left: 0;
     /* עיגול הפינות השמאליות: למעלה-שמאל ולמטה-שמאל */
-    border-radius: 16px 0 0 16px;
     /* שינוי ה-gradient כדי שייראה טוב יותר עם הפינות המעוגלות (אופציונלי) */
     /* background: linear-gradient(to left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%); */
 }
@@ -323,14 +321,12 @@
 .ltr-mode .prev-btn {
   right: auto;
   left: 0;
-  border-radius: 16px 0 0 16px;
   /* background: linear-gradient(to left, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%); */
 }
 
 .ltr-mode .next-btn {
   left: auto;
   right: 0;
-  border-radius: 0 16px 16px 0;
   /* background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 100%); */
 }
 .cards-slider.per-view-5 .card-link-wrapper {
@@ -366,4 +362,98 @@ body.ltr .podcast-title-row {
 
 body.ltr .podcast-title-row h3 {
   text-align: left;
+}
+
+/* ===== חיצים בסגנון נטפליקס (גרדיאנט מעומעם) ===== */
+.slider-btn {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 90px;
+    height: auto;
+    transform: none;
+
+    border: none;
+    cursor: pointer;
+    z-index: 50;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #ffffff;
+    font-size: 45px;
+    font-weight: 300;
+
+    opacity: 0;              /* מוסתר עד hover על הסליידר */
+    transition: opacity 0.3s ease, background 0.3s ease;
+    background: transparent; /* יוגדר בכיוון הנכון למטה */
+}
+
+/* מציגים את החצים רק כשעוברים עם העכבר על הסליידר */
+.cards-slider:hover .slider-btn {
+    opacity: 1;
+}
+
+/* גרדיאנט לכיוון ימין (prev, במצב RTL) */
+.prev-btn {
+    right: 0;
+    background: linear-gradient(
+        to left,
+        rgba(0, 0, 0, 0.75) 0%,
+        rgba(0, 0, 0, 0.4) 60%,
+        rgba(0, 0, 0, 0) 100%
+    );
+}
+
+/* גרדיאנט לכיוון שמאל (next, במצב RTL) */
+.next-btn {
+    left: 0;
+    background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.75) 0%,
+        rgba(0, 0, 0, 0.4) 60%,
+        rgba(0, 0, 0, 0) 100%
+    );
+}
+
+/* במצב LTR הכיוונים מתחלפים */
+.ltr-mode .prev-btn {
+    right: auto;
+    left: 0;
+    background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.75) 0%,
+        rgba(0, 0, 0, 0.4) 60%,
+        rgba(0, 0, 0, 0) 100%
+    );
+}
+
+.ltr-mode .next-btn {
+    left: auto;
+    right: 0;
+    background: linear-gradient(
+        to left,
+        rgba(0, 0, 0, 0.75) 0%,
+        rgba(0, 0, 0, 0.4) 60%,
+        rgba(0, 0, 0, 0) 100%
+    );
+}
+
+/* האייקון עצמו קצת שקוף, ומתחזק ב-hover על הכפתור עצמו */
+.slider-btn {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.slider-btn:hover {
+    color: rgba(255, 255, 255, 1);
+    transform: none !important; /* מבטל את ה-scale(1.2) הקודם, לא מתאים לסגנון נטפליקס */
+}
+.slider-btn {
+    opacity: 1.2;   /* זה מה שקובע את העמעום - קבוע כל הזמן */
+}
+.slider-btn {
+    top: 20px;      /* היה 0 - תואם ל-padding העליון של cards-window */
+    bottom: 20px;   /* היה 0 - תואם ל-padding התחתון של cards-window */
+    height: auto;   /* נשאר, יתמלא לפי top/bottom */
 }

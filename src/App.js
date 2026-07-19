@@ -195,7 +195,7 @@ function App() {
 
   return (
     <div dir={i18n.language === 'he' ? 'rtl' : 'ltr'} style={{ position: "relative", minHeight: "100vh" }}>
-      <Nav />
+      <Nav onLoginClick={() => setShowLoginModal(true)} />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/contact" element={<Contact />} />
@@ -219,8 +219,53 @@ function App() {
       </Routes>
       <Footer />
        <AccessibilityWidget />
+     {showLoginModal && !user && (
+  <div
+    style={{
+      position: "fixed",
+      inset: 0,
+      backgroundColor: "rgba(0, 0, 0, 0.8)",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "center",
+      alignItems: "center",
+      zIndex: 99999,
+      padding: "20px",
+      gap: "20px"
+    }}
+  >
+    <button
+      onClick={() => setShowLoginModal(false)}
+      style={{
+        background: "rgba(0, 0, 0, 0.3)",
+        border: "2px solid #D4AF37",
+        color: "#D4AF37",
+        fontSize: "13px",
+        fontWeight: "bold",
+        padding: "6px 14px",
+        borderRadius: "20px",
+        cursor: "pointer",
+        transition: "0.3s"
+      }}
+      onMouseEnter={(e) => {
+        e.target.style.backgroundColor = "#D4AF37";
+        e.target.style.color = "#1a1a1a";
+      }}
+      onMouseLeave={(e) => {
+        e.target.style.backgroundColor = "rgba(0, 0, 0, 0.3)";
+        e.target.style.color = "#D4AF37";
+      }}
+    >
+      דילוג
+    </button>
 
-      {showLoginModal && !user && (
+    <div style={{ width: "100%", maxWidth: "400px" }}>
+      <AuthForm />
+    </div>
+  </div>
+)}
+
+      {/* {showLoginModal && !user && (
         <div
           style={{
             position: "fixed",
@@ -237,7 +282,7 @@ function App() {
             <AuthForm />
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 const resources = {
   he: {
     translation: {
+      "home":"עמוד הבית",
       "coming_soon_message": "תוכן חדש בדרך...",
   "no_content_available": "אין תוכן זמין כרגע",
       "Click_for_details":"לחץ לפרטים",
@@ -111,6 +112,7 @@ const resources = {
   },
   en: {
     translation: {
+      "home":"home",
        "coming_soon_message": "New content coming soon...",
   "no_content_available": "No content available right now",
       "Click_for_details":"Click for details",

@@ -3,13 +3,13 @@
 .home-wrapper { display: flex; flex-direction: column; width: 100%; background-color: #181818; }
 
 /* --- 2. HERO: סרטון גובה ורוחב מלא --- */
-.hero-section {
+/* .hero-section {
   position: relative;
   width: 100%;
   height: 100vh;
   background-color: #000;
   overflow: hidden;
-}
+} */
 
 .hero-section iframe, .hero-section video {
   width: 100%; height: 100%; object-fit: cover; border: none;
@@ -252,7 +252,6 @@ body, html {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.12);
 }
 
 /* ===================================================
@@ -477,21 +476,21 @@ body.ltr .close-video-btn {
 .podcast-image-wrapper {
   border-radius: 12px 12px 0 0; /* עדיין רק עיגול למעלה בתמונה עצמה */
 }
-.hero-section {
+/* .hero-section {
   position: relative;
   width: 100%;
   height: 100vh;
-  /* background-color: #000; */
   overflow: hidden;
-  /* padding-top: 140px; בגובה ה-navbar שלך (עדכנתם אותו ל-100px קודם) */
-  box-sizing: border-box; /* חשוב! כדי שה-padding לא יגדיל את הגובה בפועל */
-}
+  box-sizing: border-box; 
+  
+} */
+
 .hero-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.12); /* היה 1.12 - ביטלתי את ההגדלה */
-}
+
+} 
 .hero-video-title {
   margin-top: 14px;
   color: #fff;
@@ -542,9 +541,177 @@ body.ltr .podcast-title-row {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.1);
-  transform-origin: top; /* חדש - קובע שההגדלה "תדחוף" רק כלפי מטה */
 }
 .nav-logo-link {
   margin-inline-start: clamp(-10px, 10vw, 140px);
 }
+@media (max-width: 768px) {
+  .hero-section {
+    height: 100svh; /* svh = safe viewport height - מתחשב ב-browser bar במובייל */
+  }
+
+  .hero-video-title {
+    font-size: 22px;
+  }
+
+  .hero-play-text {
+    font-size: 14px;
+    padding: 12px 20px;
+  }
+
+  .hero-play-circle {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-video-title {
+    font-size: 18px;
+  }
+
+  .hero-play-text {
+    font-size: 13px;
+    padding: 10px 16px;
+  }
+}
+
+.hero-section {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #000;
+  overflow: hidden;
+}
+
+.hero-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-overlay {
+  padding-bottom: 100px; /* הגדלי את הערך הזה כדי להעלות את התוכן */
+}
+
+.hero-overlay {
+  padding-bottom: 150px; /* היה 100px */
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.close-video-btn {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: rgba(0, 0, 0, 0.5);
+  border: none;
+  color: white;
+  font-size: 18px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+  z-index: 10;
+}
+
+.close-video-btn:hover {
+  color: #FFD700;
+}
+
+@media (max-width: 768px) {
+  .close-video-btn {
+    top: -3px;
+    right: -3px;
+    width: 26px;
+    height: 26px;
+    font-size: 16px;
+  }
+}
+
+body.ltr .close-video-btn {
+  right: auto;
+  left: -4px;
+}
+
+@media (max-width: 768px) {
+  body.ltr .close-video-btn {
+    right: auto;
+    left: -3px;
+  }
+}
+.video-player-modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  overflow: hidden;
+  animation: fadeIn 0.3s ease-out;
+  padding: 0;
+}
+
+.video-player-wrapper {
+  position: relative;
+  width: min(90vw, 1100px);
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 85vh;
+  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.vp-close-btn {
+  transition: color 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vp-close-btn:hover {
+  background: transparent !important;
+  color: #ffd700 !important;
+  transform: rotate(90deg) scale(1.15);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

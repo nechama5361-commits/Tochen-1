@@ -1,11 +1,12 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import '../CSS/Contact.css';
 import { useTranslation } from 'react-i18next';
 import emailjs from '@emailjs/browser';
 
 const Contact = () => {
   const { t, i18n } = useTranslation();
-  const form = useRef();
+const form = useRef();
+const [isSending, setIsSending] = useState(false);
   const socialLinks = [
     { name: 'Instagram', class: 'instagram', icon: 'fa-instagram', url: 'https://www.instagram.com/tochenechad/' },
     { name: 'Telegram', class: 'telegram', icon: 'fa-telegram', url: 'https://t.me/tochenehlchad' },
@@ -20,6 +21,7 @@ const Contact = () => {
   const isRtl = i18n.language === 'he';
   const handleSubmit = (e) => {
   e.preventDefault();
+  setIsSending(true);
 
   emailjs.sendForm('service_2biviuk', 'template_17kowjq', form.current, '24s3HKyBk7bbYTamY')
     .then(() => {
@@ -29,8 +31,24 @@ const Contact = () => {
     .catch((error) => {
       console.log('שגיאה בשליחה:', error);
       alert('שגיאה בשליחה, נסה שוב.');
+    })
+    .finally(() => {
+      setIsSending(false);
     });
 };
+//   const handleSubmit = (e) => {
+//   e.preventDefault();
+
+//   emailjs.sendForm('service_2biviuk', 'template_17kowjq', form.current, '24s3HKyBk7bbYTamY')
+//     .then(() => {
+//       alert('ההודעה נשלחה בהצלחה!');
+//       form.current.reset();
+//     })
+//     .catch((error) => {
+//       console.log('שגיאה בשליחה:', error);
+//       alert('שגיאה בשליחה, נסה שוב.');
+//     });
+// };
   return (
     // הוספת הקלאס rtl או ltr באופן דינמי
     <div className={`contact-page ${isRtl ? 'rtl' : 'ltr'}`}>
@@ -109,8 +127,11 @@ const Contact = () => {
 
     <label>{t('contact_page.input_message_placeholder')}</label>
     <textarea name="message" placeholder={t('contact_page.input_message_placeholder')} required></textarea>
+    <button type="submit" className="form-submit-btn" disabled={isSending}>
+  {isSending ? '...' : t('contact_page.submit_form_button')}
+</button>
 
-    <button type="submit" className="form-submit-btn">{t('contact_page.submit_form_button')}</button>
+    {/* <button type="submit" className="form-submit-btn">{t('contact_page.submit_form_button')}</button> */}
 </form>
         {/* <div className="form-container">
           <h2>{t('contact_page.form_header_text')}</h2>

@@ -64,7 +64,8 @@ const Footer = () => {
         <div className="footer-links">
           <Link to="/Contact">{t('contact_us')}</Link>
           <Link to="/accessibility">{t('accessibility')}</Link>
-          <Link to="/privacy">{t('privacy_policy')}</Link>
+          <a href="/privacy-policy/">{t('privacy_policy')}</a>
+          {/* <Link to="/privacy">{t('privacy_policy')}</Link> */}
           <Link to="/posts">{t('posts')}</Link>
           <Link to="/terms">{t('terms_of_service')}</Link>
         </div>

@@ -1,4 +1,8 @@
 
+
+
+
+
 import React, { useEffect, useState, useCallback } from 'react';
 import { getFirestore, doc, getDoc, initializeFirestore } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
@@ -54,8 +58,21 @@ function MyList() {
 
       if (profileSnap.exists()) {
         const profileData = profileSnap.data();
-        const favList = profileData.favorites || [];
-        
+
+        // favorites נשמר כרשימת IDs (מחרוזות). כדי לתמוך גם בפרופילים ישנים
+        // שנשמרו כאובייקטים מלאים, מחלצים את ה-id בכל מקרה.
+        const favIds = (profileData.favorites || [])
+          .map(item => (typeof item === 'string' ? item : item?.id))
+          .filter(Boolean);
+
+        // שליפת פרטי הסרטון המלאים מ-collection 'videos' לפי כל ID
+        const videoDocs = await Promise.all(
+          favIds.map(id => getDoc(doc(db, 'videos', id)))
+        );
+        const favList = videoDocs
+          .filter(d => d.exists())
+          .map(d => ({ id: d.id, ...d.data() }));
+
         setFavorites(favList);
         
         if (cacheKey) {
@@ -89,14 +106,14 @@ function MyList() {
     return () => unsubscribe();
   }, [auth, fetchMyList]);
 
-  const openPlayer = (videoUrl) => {
-    console.log("Attempting to play URL:", videoUrl); // הוסף שורה זו
-    if (!videoUrl) {
+  const openPlayer = (item) => {
+    console.log("Attempting to play URL:", item?.videoUrl);
+    if (!item?.videoUrl) {
       alert("לא נמצא קישור לסרטון זה");
       return;
     }
     setIsReadyToPlay(false); // מאפסים מוכנות לפתיחה החדשה
-    setSelectedVideo(videoUrl);
+    setSelectedVideo(item);
     setIsOpen(true);
   };
 
@@ -127,12 +144,12 @@ function MyList() {
           {favorites.map((item, index) => (
             <div key={item.id || index} className="favorite-item">
               
-              <div className="image-wrapper" onClick={() => openPlayer(item.videoUrl)}>
-                <img src={item.thumbnail} alt={item.title} />
+              <div className="image-wrapper" onClick={() => openPlayer(item)}>
+                <img src={item.thumbnailUrl || item.thumbnail} alt={item.titleHe || item.title} />
                 <div className="play-overlay-icon">▶</div>
               </div>
               
-              <p className="favorite-title">{item.title}</p>
+              <p className="favorite-title">{item.titleHe || item.title}</p>
 
             </div>
           ))}
@@ -140,26 +157,19 @@ function MyList() {
       )}
 
       {isOpen && selectedVideo && (
-        <div className="video-overlay" onClick={closePlayer}>
-          <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-
-            <button className="close-modal" onClick={closePlayer}>
-              ✕
-            </button>
-
-           <div style={{ width: '100%' }}>
-  <VideoPlayer
-    url={selectedVideo}
-    title=""
-    videoId=""
-    user={auth.currentUser}
-    profileId={localStorage.getItem('activeProfileId')}
-  />
-</div>
-
-          </div>
-        </div>
-      )}
+  <div className="video-overlay" onClick={closePlayer}>
+    <div className="video-modal" onClick={(e) => e.stopPropagation()}>
+      <VideoPlayer
+        url={selectedVideo?.videoUrl}
+        title=""
+        videoId={selectedVideo?.id || ""}
+        user={auth.currentUser}
+        profileId={localStorage.getItem('activeProfileId')}
+        onClose={closePlayer}
+      />
+    </div>
+  </div>
+)}
     </div>
   );
 }

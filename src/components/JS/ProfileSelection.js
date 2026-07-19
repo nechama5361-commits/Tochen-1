@@ -1,5 +1,6 @@
 
-import React, { useEffect, useState, useCallback } from 'react';
+
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { getFirestore, collection, getDocs, doc, setDoc, initializeFirestore } from 'firebase/firestore'; 
 import { getAuth } from 'firebase/auth';
 import { Link, useNavigate } from 'react-router-dom';
@@ -36,6 +37,12 @@ function ProfileSelection() {
   
   const [loading, setLoading] = useState(profiles.length === 0);
 
+  // --- מצב המודאל להוספת פרופיל ---
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [newProfileName, setNewProfileName] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const inputRef = useRef(null);
+
   const fetchProfiles = useCallback(async () => {
     if (!user || !cacheKey) return;
 
@@ -57,15 +64,36 @@ function ProfileSelection() {
     fetchProfiles();
   }, [fetchProfiles]);
 
+  // מיקוד אוטומטי בשדה הטקסט כשהמודאל נפתח
+  useEffect(() => {
+    if (isModalOpen && inputRef.current) {
+      // טיימאאוט קצר כדי לתת לאנימציית הכניסה להתחיל לפני המיקוד
+      const timer = setTimeout(() => inputRef.current?.focus(), 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isModalOpen]);
+
   const selectProfile = (profileId) => {
     localStorage.setItem('activeProfileId', profileId);
     navigate('/');
   };
 
-  const handleAddProfile = async () => {
-    const profileName = prompt("הכנס שם לפרופיל החדש:");
-    if (!profileName || profileName.trim() === "" || !user) return;
+  const openAddProfileModal = () => {
+    setNewProfileName('');
+    setIsModalOpen(true);
+  };
 
+  const closeAddProfileModal = () => {
+    if (isSaving) return;
+    setIsModalOpen(false);
+    setNewProfileName('');
+  };
+
+  const handleAddProfile = async () => {
+    const profileName = newProfileName.trim();
+    if (!profileName || !user || isSaving) return;
+
+    setIsSaving(true);
     try {
       const newProfileId = Date.now().toString();
       const profileRef = doc(db, 'users', user.uid, 'profiles', newProfileId);
@@ -92,6 +120,16 @@ function ProfileSelection() {
       navigate('/');
     } catch (err) {
       console.error("Error adding profile:", err);
+      setIsSaving(false);
+    }
+  };
+
+  const handleModalKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddProfile();
+    } else if (e.key === 'Escape') {
+      closeAddProfileModal();
     }
   };
 
@@ -119,12 +157,62 @@ function ProfileSelection() {
           </div>
         ))}
 
-        <div className="profile-card add-profile" onClick={handleAddProfile}>
+        <div className="profile-card add-profile" onClick={openAddProfileModal}>
           <div className="profile-avatar">+</div>
           <p>{t('add_profile')}</p>
           <Link to='2.js' style={{color:'#fff' }}></Link>
         </div>
       </div>
+
+      {/* --- מודאל הוספת פרופיל --- */}
+      {isModalOpen && (
+        <div className="add-profile-overlay" onClick={closeAddProfileModal}>
+          <div
+            className="add-profile-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="add-profile-modal-avatar">
+              {newProfileName ? newProfileName.trim()[0]?.toUpperCase() : '?'}
+            </div>
+
+            <h2>{t('add_profile') || 'הוספת פרופיל'}</h2>
+            <p className="add-profile-modal-subtitle">הכנס שם לפרופיל החדש</p>
+
+            <input
+              ref={inputRef}
+              type="text"
+              className="add-profile-input"
+              value={newProfileName}
+              maxLength={20}
+              placeholder="שם הפרופיל"
+              onChange={(e) => setNewProfileName(e.target.value)}
+              onKeyDown={handleModalKeyDown}
+              disabled={isSaving}
+            />
+
+            <div className="add-profile-modal-actions">
+              <button
+                type="button"
+                className="add-profile-btn add-profile-btn-cancel"
+                onClick={closeAddProfileModal}
+                disabled={isSaving}
+              >
+                ביטול
+              </button>
+              <button
+                type="button"
+                className="add-profile-btn add-profile-btn-confirm"
+                onClick={handleAddProfile}
+                disabled={isSaving || newProfileName.trim() === ''}
+              >
+                {isSaving ? 'שומר...' : 'צור פרופיל'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

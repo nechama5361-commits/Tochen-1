@@ -1,15 +1,4 @@
-.video-modal {
-  /* שנה את הגובה לערך הרצוי, למשל: */
-  height: 80vh; /* 80% מגובה המסך */
-  max-height: 90vh; /* הגבלה כדי שלא יחרוג מהמסך */
-  
-  /* אם יש רוחב מוגדר, כדאי לוודא שהוא תואם */
-  width: 90vw; 
-  
-  /* מומלץ להוסיף כדי שהווידאו יתפרס נכון בתוך המלבן החדש */
-  display: flex;
-  flex-direction: column;
-}
+
 
 .podcast-page-wrapper {
   background-color: #484747;
@@ -604,4 +593,159 @@ html[dir="ltr"] .episode-actions-vertical {
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+.views-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #666;
+}
+
+.views-display svg {
+  flex-shrink: 0;
+}
+
+.views-display span {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.views-display,
+.views-display * {
+  cursor: default !important;
+}
+
+.download-btn:hover { color: #D4AF37; }
+
+
+
+
+
+
+
+
+
+
+.empty-podcast-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-podcast-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  max-width: 400px;
+  padding: 40px 20px;
+}
+
+.empty-podcast-title {
+  color: #D4AF37;
+  font-size: 22px;
+  margin: 10px 0 0 0;
+}
+
+.empty-podcast-text {
+  color: #ccc;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 10px 0;
+}
+
+.empty-podcast-link {
+  color: #D4AF37;
+  text-decoration: none;
+  font-weight: 600;
+  border: 1px solid #D4AF37;
+  padding: 8px 20px;
+  border-radius: 20px;
+  transition: all 0.2s ease;
+}
+
+.empty-podcast-link:hover {
+  background-color: #D4AF37;
+  color: #242424;
+}
+.video-modal, .desc-modal {
+  position: relative;
+  animation: scaleUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.video-modal {
+  width: 95vw;
+  max-width: 1400px;
+  height: 90vh;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.desc-modal {
+  width: 80%;
+  max-width: 550px;
+  background-color: #242424;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+}
+.video-overlay {
+  padding: 0;
+}
+
+.video-modal {
+  width: min(95vw, 1300px);
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 90vh;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.video-overlay {
+  padding: 0;
+}
+
+.video-modal {
+  width: 100vw;
+  height: 100vh;
+  max-width: 100vw;
+  max-height: 100vh;
+  aspect-ratio: unset;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.vp-close-btn {
+  transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vp-close-btn:hover {
+  background-color: #ffd700 !important;
+  color: #000 !important;
+  transform: rotate(90deg) scale(1.1);
+}
+.video-modal {
+  width: min(90vw, 1100px);
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 85vh;
+  background: none;
+  border-radius: 16px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+  overflow: hidden;
+}
+.vp-close-btn {
+  transition: color 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vp-close-btn:hover {
+  background: transparent !important;
+  color: #ffd700 !important;
+  transform: rotate(90deg) scale(1.15);
 }

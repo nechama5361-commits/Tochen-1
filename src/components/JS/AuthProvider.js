@@ -1,4 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+
+
+
+import React, { createContext, useContext, useEffect, useState, useRef } from "react";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 
 const AuthContext = createContext();
@@ -7,6 +10,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [showLogin, setShowLogin] = useState(false);
   const [ready, setReady] = useState(false);
+  const loginTimerRef = useRef(null);
 
   useEffect(() => {
     const auth = getAuth();
@@ -15,8 +19,14 @@ export function AuthProvider({ children }) {
       setUser(currentUser);
       setReady(true);
 
+      // מנקים טיימר קודם אם היה, כדי למנוע race condition
+      if (loginTimerRef.current) {
+        clearTimeout(loginTimerRef.current);
+        loginTimerRef.current = null;
+      }
+
       if (!currentUser) {
-        setTimeout(() => {
+        loginTimerRef.current = setTimeout(() => {
           setShowLogin(true);
         }, 2500); // זמן לראות אתר לפני התחברות
       } else {
@@ -24,7 +34,12 @@ export function AuthProvider({ children }) {
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      unsubscribe();
+      if (loginTimerRef.current) {
+        clearTimeout(loginTimerRef.current);
+      }
+    };
   }, []);
 
   return (

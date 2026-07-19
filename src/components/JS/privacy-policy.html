@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הצהרת פרטיות | תוכן אחד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #282828;
+    --bg-raised: #323232;
+    --ink: #ECE7DD;
+    --ink-dim: #B9B3A7;
+    --gold: #D4AF37;
+    --gold-dim: #8C783B;
+    --line: #3E3E3E;
+    --muted: #8E887C;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Assistant", sans-serif;
+    font-weight: 400;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- header ---------- */
+  .site-header {
+    background: #1F1F1F;
+    padding: 22px 24px;
+    text-align: center;
+    position: relative;
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; left: 50%;
+    transform: translateX(-50%);
+    width: 64px; height: 2px;
+    background: var(--gold);
+  }
+  .site-header .brand {
+    font-family: "Frank Ruhl Libre", serif;
+    color: var(--ink);
+    font-size: 1.3rem;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+  .site-header .brand span {
+    color: var(--gold);
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 24px 28px;
+    text-align: center;
+  }
+  .hero .eyebrow {
+    font-family: "Assistant", sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .hero h1 {
+    font-family: "Frank Ruhl Libre", serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+  .hero .updated {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 26px 0 0;
+  }
+  .ornament .bar { width: 40px; height: 1px; background: var(--line); }
+  .ornament .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); transform: rotate(45deg); }
+
+  /* ---------- content ---------- */
+  .legal-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 24px 90px;
+  }
+  .intro {
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 22px 26px;
+    margin-bottom: 40px;
+  }
+  .legal-section {
+    margin-bottom: 38px;
+  }
+  .legal-section h2 {
+    font-family: "Frank Ruhl Libre", serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--gold);
+    margin: 0 0 14px;
+    padding-inline-start: 16px;
+    border-inline-start: 3px solid var(--gold);
+  }
+  .legal-section p {
+    margin: 0 0 12px;
+    color: var(--ink-dim);
+  }
+  .legal-list {
+    margin: 0 0 12px;
+    padding-inline-start: 22px;
+  }
+  .legal-list li {
+    margin-bottom: 9px;
+    color: var(--ink-dim);
+  }
+  .legal-list li::marker {
+    color: var(--gold);
+  }
+  .legal-contact-list {
+    list-style: none;
+    padding: 0;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px 24px;
+  }
+  .legal-contact-list li {
+    margin-bottom: 8px;
+    display: flex;
+    gap: 8px;
+  }
+  .legal-contact-list li strong {
+    color: var(--gold);
+    font-weight: 600;
+    min-width: 90px;
+  }
+  a { color: var(--gold); text-decoration: underline; text-decoration-color: var(--gold-dim); }
+  a:hover { color: #E8C766; }
+
+  /* ---------- footer ---------- */
+  .site-footer {
+    background: #1F1F1F;
+    color: var(--muted);
+    text-align: center;
+    padding: 26px 24px;
+    font-size: 0.85rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 560px) {
+    .hero h1 { font-size: 1.9rem; }
+    .legal-section h2 { font-size: 1.15rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .legal-section {
+      animation: fadeUp 0.5s ease both;
+    }
+    .legal-section:nth-of-type(1) { animation-delay: 0.02s; }
+    .legal-section:nth-of-type(2) { animation-delay: 0.05s; }
+    .legal-section:nth-of-type(3) { animation-delay: 0.08s; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand">תוכן <span>אחד</span></div>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow">מסמך משפטי</div>
+    <h1>הצהרת פרטיות</h1>
+    <p class="updated">עודכן לאחרונה: [תאריך עדכון אחרון]</p>
+    <div class="ornament"><span class="bar"></span><span class="dot"></span><span class="bar"></span></div>
+  </div>
+
+  <div class="legal-container">
+
+    <div class="intro">
+      <p style="margin:0;">
+        אתר "תוכן אחד" (להלן: "האתר" או "אנחנו") מכבד את פרטיות
+        המשתמשים בו ומחויב להגן על המידע האישי שנמסר לנו או שנאסף
+        במהלך השימוש באתר. מסמך זה מפרט את מדיניות הפרטיות שלנו,
+        ומומלץ לקרוא אותו בעיון לפני השימוש באתר.
+      </p>
+    </div>
+
+    <section class="legal-section">
+      <h2>המידע שאנו אוספים</h2>
+      <p>במסגרת השימוש באתר אנו עשויים לאסוף את המידע הבא:</p>
+      <ul class="legal-list">
+        <li>פרטים שנמסרים באופן יזום על ידך, כגון שם, כתובת דוא"ל וטלפון בעת הרשמה, יצירת קשר או הרשמה לניוזלטר.</li>
+        <li>מידע טכני הנאסף אוטומטית, כגון כתובת IP, סוג דפדפן, מכשיר, מערכת הפעלה ודפי הביקור באתר.</li>
+        <li>נתוני שימוש והתנהגות, לרבות סרטונים/פודקאסטים שנצפו והעדפות תוכן, לצורך שיפור השירות.</li>
+        <li>מידע הנאסף באמצעות עוגיות (Cookies) וטכנולוגיות דומות, כמפורט בסעיף הבא.</li>
+      </ul>
+    </section>
+
+    <section class="legal-section">
+      <h2>שימוש בעוגיות (Cookies)</h2>
+      <p>
+        האתר עושה שימוש בעוגיות לצורך תפעולו השוטף, שיפור חוויית
+        המשתמש, שמירת העדפות (כגון שפת התצוגה) וניתוח דפוסי שימוש.
+        ניתן לחסום או למחוק עוגיות באמצעות הגדרות הדפדפן, אך פעולה זו
+        עלולה לפגוע בתפקוד חלק מהשירותים באתר.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>מטרות השימוש במידע</h2>
+      <ul class="legal-list">
+        <li>מתן ותפעול השירותים המוצעים באתר.</li>
+        <li>יצירת קשר עם משתמשים, לרבות מענה לפניות דרך טופס יצירת הקשר.</li>
+        <li>שליחת עדכונים ותכנים שיווקיים, ככל שניתנה לכך הסכמה מפורשת (למשל הרשמה לניוזלטר), ובכל עת ניתן לבטל את ההרשמה.</li>
+        <li>שיפור, תחזוקה ופיתוח האתר והשירותים המוצעים בו.</li>
+        <li>עמידה בדרישות הדין ובחובות רגולטוריות.</li>
+      </ul>
+    </section>
+
+    <section class="legal-section">
+      <h2>שיתוף מידע עם צדדים שלישיים</h2>
+      <p>
+        איננו מוכרים את המידע האישי שלך לצדדים שלישיים. ייתכן ונשתף
+        מידע עם ספקי שירות הפועלים מטעמנו (כגון אחסון האתר, שירותי
+        דיוור ואנליטיקה), וזאת אך ורק לצורך אספקת השירות ובכפוף
+        להתחייבותם לשמור על סודיות המידע. כמו כן, נשתף מידע במידה
+        ונדרש לכך על פי דין, צו שיפוטי או דרישת רשות מוסמכת.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>אבטחת מידע</h2>
+      <p>
+        אנו נוקטים באמצעי אבטחה סבירים ומקובלים בתעשייה על מנת להגן על
+        המידע האישי הנאסף באתר מפני גישה, שימוש או חשיפה בלתי מורשים.
+        עם זאת, יש לזכור כי לא ניתן להבטיח אבטחה מוחלטת בסביבה
+        מקוונת, ואיננו יכולים להתחייב כי המידע יהיה חסין באופן מוחלט
+        מפני פריצות או דליפות מידע.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>זכויות המשתמש</h2>
+      <p>בהתאם לחוק הגנת הפרטיות, התשמ"א-1981, כל משתמש רשאי:</p>
+      <ul class="legal-list">
+        <li>לעיין במידע האישי הנשמר אודותיו במאגרי האתר.</li>
+        <li>לבקש תיקון או מחיקה של מידע שגוי, לא מעודכן או שאינו נדרש עוד.</li>
+        <li>לבקש הסרה מרשימת תפוצה או ביטול הסכמה לקבלת דיוור.</li>
+      </ul>
+      <p>לצורך מימוש זכויות אלו ניתן לפנות אלינו בפרטי הקשר המופיעים בהמשך.</p>
+    </section>
+
+    <section class="legal-section">
+      <h2>קטינים</h2>
+      <p>
+        השירות אינו מיועד לקטינים מתחת לגיל [להשלים גיל רלוונטי], ואיננו
+        אוספים ביודעין מידע אישי מקטינים ללא הסכמת הורה או אפוטרופוס.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>שינויים במדיניות הפרטיות</h2>
+      <p>
+        אנו רשאים לעדכן מסמך זה מעת לעת. שינויים מהותיים יפורסמו באתר,
+        ומומלץ לבקר בעמוד זה מעת לעת כדי להתעדכן במדיניות הפרטיות
+        העדכנית.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>יצירת קשר</h2>
+      <p>לשאלות או פניות בנוגע למדיניות הפרטיות, ניתן לפנות אלינו:</p>
+      <ul class="legal-list legal-contact-list">
+        <li><strong>שם העסק</strong> תוכן אחד</li>
+        <li><strong>דוא"ל</strong> <a href="mailto:info@tochenechad.co.il">info@tochenechad.co.il</a></li>
+        <li><strong>טלפון</strong> <a href="tel:023131400">02-3131400</a></li>
+      </ul>
+    </section>
+
+  </div>
+
+  <footer class="site-footer">
+    © 2026 תוכן אחד. כל הזכויות שמורות.
+  </footer>
+
+</body>
+</html>

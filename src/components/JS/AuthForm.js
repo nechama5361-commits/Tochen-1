@@ -1,3 +1,6 @@
+
+
+
 import React, { useState, useEffect } from 'react';
 import { 
   getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, 
@@ -31,6 +34,7 @@ function AuthForm() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
 
@@ -56,6 +60,8 @@ function AuthForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccess('');
+    setLoading(true);
     try {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, email, password);
@@ -74,9 +80,15 @@ function AuthForm() {
       // שימוש ב-t() כדי שיתאים לשפת האתר שנבחרה בדפדפן
       if (err.code === 'auth/email-already-in-use') {
         setError(t('email_already_in_use_error') || 'המשתמש כבר קיים במערכת.');
+      } else if (err.code === 'auth/weak-password') {
+        setError(t('weak_password_error') || 'הסיסמה חייבת להכיל לפחות 6 תווים.');
+      } else if (err.code === 'auth/invalid-email') {
+        setError(t('invalid_email_error') || 'כתובת האימייל אינה תקינה.');
       } else {
         setError(t('wrong_credentials_error') || 'פרטי התחברות שגויים.');
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -126,7 +138,7 @@ function AuthForm() {
         <div className="form-group"><label>{t('email_label')}</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
         <div className="form-group"><label>{t('password_label')}</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
 
-        <button type="submit" className="submit-btn">{isLogin ? t('login_button') : t('signup_button')}</button>
+        <button type="submit" className="submit-btn" disabled={loading}>{loading ? '...' : (isLogin ? t('login_button') : t('signup_button'))}</button>
         <button type="button" onClick={handleGoogleLogin} className="google-btn">{t('continue_with_google')}</button>
 
         {isLogin && (
